@@ -242,3 +242,35 @@ test('CLI imports a generated package and persists its mapped layer in a separat
         rmSync(cliOwned, { recursive: true, force: true });
     }
 });
+
+test('table-only edits protect an interrupted import destination on resume', async () => {
+    const pkg = packageFor('2026-11-27T12:04:00.000Z');
+    const packageHash = createHash('sha256').update(JSON.stringify(pkg)).digest('hex');
+    rmSync(join(assetsDirectory, assetSourceId), { force: true });
+    await assert.rejects(() => importMigrationPackage(pkg, { assetsDirectory }), /ENOENT/);
+
+    const interrupted = listInterruptedImports().find(entry => entry.packageHash === packageHash);
+    assert.ok(interrupted);
+    assert.equal(interrupted.state, 'interrupted');
+    const destination = getBoard(interrupted.boardId);
+    const localEdit = structuredClone(destination.document);
+    const localTable = {
+        id: 'table-only-after-interruption',
+        columns: [{ id: 'title', name: 'Title', type: 'text' }],
+        rows: [{ id: 'local-row', cells: { title: 'Keep this table' } }],
+    };
+    localEdit.recordTables.push(localTable);
+    assert.deepEqual(localEdit.layerIds, []);
+    assert.deepEqual(localEdit.layers, {});
+    updateBoard(destination.id, { document: localEdit });
+    const savedLocalEdit = getBoard(destination.id).document;
+
+    putGif();
+    await assert.rejects(() => resumeInterruptedImport(packageHash, { assetsDirectory }), /destination board has local edits/);
+    assert.deepEqual(getBoard(destination.id).document, savedLocalEdit);
+    assert.deepEqual(getBoard(destination.id).document.recordTables, [localTable]);
+    const retained = listInterruptedImports().find(entry => entry.packageHash === packageHash);
+    assert.ok(retained);
+    assert.equal(retained.state, 'interrupted');
+    assert.match(retained.error, /destination board has local edits/);
+});
