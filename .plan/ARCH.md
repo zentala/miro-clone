@@ -358,10 +358,19 @@ or full W2 performance. Decoded browser memory remains NOT_CHECKED.
 ## Proposed extraction boundary — not implemented
 
 A pasted URL can initiate extraction without any previously saved record.
-Inspect reusable extraction functions/schema from `zntl-chrome` before selecting
-an integration. Share normalized metadata and reusable parsers where possible;
-DOM-dependent code still needs a browser/document and is not automatically
-usable as a Node-only import. There is no extraction integration in this source.
+The local consumer candidate is in
+[`docs/extraction-contract.md`](../docs/extraction-contract.md), with app
+status/event API kept separate from E103 v1 wire types. It reflects the current
+producer source: optional string `price`/`currency`, required image object
+for `found`, and a closed error-code union. The readable E103 contract example
+shows numeric `price: 0`; that discrepancy is recorded without changing the
+external contract or claiming owner agreement. This local draft remains
+pending app-PO agreement; it does not implement extraction integration.
+
+Reusable schemas and metadata conversion can run without a browser DOM.
+DOM-dependent scraper logic still needs a browser/document and is not
+automatically usable as a Node-only import. No fetch adapter, extension
+transport, headless worker, daemon, or service is implemented here.
 
 Consider ordinary fetch/structured data first, extension-based capture when a
 rendered DOM is needed, and a bounded shared headless worker only if justified.

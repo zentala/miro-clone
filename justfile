@@ -12,6 +12,7 @@ check:
     node --test --test-concurrency=1 tests/frames.test.cjs
     node --test --test-concurrency=1 tests/image-workflow.test.cjs
     node --test --test-concurrency=1 tests/product-cards.test.cjs
+    node --test --test-concurrency=1 tests/extraction-contract.test.cjs
     node --test --test-concurrency=1 tests/progressive-images.test.cjs
     node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 tests/migration-normalize.test.cjs
     node --experimental-transform-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 tests/migration-import.test.cjs
