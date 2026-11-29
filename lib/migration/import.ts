@@ -156,7 +156,7 @@ export async function importMigrationPackage(pkg: MigrationPackage, options: Imp
                     detail: "The parent has no supported board frame; source relation is retained in the raw package." });
             }
         }
-        const document = validateDocument({ schemaVersion: CURRENT_SCHEMA_VERSION, layerIds: imported, layers });
+        const document = validateDocument({ schemaVersion: CURRENT_SCHEMA_VERSION, layerIds: imported, layers, recordTables: [] });
         db.exec("BEGIN IMMEDIATE");
         try {
             const boardRow = db.prepare("SELECT document FROM boards WHERE id=?").get(boardId) as { document: string } | undefined;

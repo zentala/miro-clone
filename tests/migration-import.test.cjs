@@ -91,6 +91,7 @@ test('imports mapped layers, sanitizes markup, preserves GIF bytes and keeps uns
     }
     assert.ok(result.unsupported.some(item => item.targetId === null && item.sourceId === null));
     const board = getBoard(result.boardId);
+    assert.deepEqual(board.document.recordTables, []);
     const noteId = pkg.mapping['3458764517517852419'];
     const frameId = pkg.mapping['3458764517517852417'];
     assert.equal(noteId, pkg.mapping['3458764517517852419']);
