@@ -197,8 +197,8 @@ test('a new process on the same data root serves the asset; lost or damaged file
         ids[name] = (await first.assets.ingestAsset(bytes, type)).asset.id;
     }
     const board = first.boards.createBoard('Restart');
-    const document = { schemaVersion: 6, layerIds: ['a', 'b', 'c'], layers: {
-        a: { ...withAsset(ids.kept).layers.picture }, b: { ...withAsset(ids.lost).layers.picture }, c: { ...withAsset(ids.damaged).layers.picture } }, recordTables: [] };
+    const document = { schemaVersion: 2, layerIds: ['a', 'b', 'c'], layers: {
+        a: { ...withAsset(ids.kept).layers.picture }, b: { ...withAsset(ids.lost).layers.picture }, c: { ...withAsset(ids.damaged).layers.picture } } };
     first.boards.updateBoard(board.id, { document });
     const second = loadApp(databasePath);
     const { asset, path } = await second.assets.openAsset(ids.kept);

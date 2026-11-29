@@ -20,7 +20,7 @@ const compiled = mkdtempSync(join(root, 'node_modules', '.cache', 'miro-backup-a
 after(() => { rmSync(owned, { recursive: true, force: true }); rmSync(compiled, { recursive: true, force: true }); });
 
 function source(name) { const dir = join(owned, name); mkdirSync(dir, { recursive: true }); return dir; }
-function databaseAt(directory, includeData = true) {
+function databaseAt(directory, includeData = true, schemaVersion = 2) {
   const path = join(directory, 'miro.sqlite');
   const db = new DatabaseSync(path);
   db.exec(`PRAGMA journal_mode=WAL;
@@ -29,7 +29,10 @@ function databaseAt(directory, includeData = true) {
   if (includeData) {
     const bytes = Buffer.from('generated synthetic image fixture');
     const id = createHash('sha256').update(bytes).digest('hex');
-    const document = JSON.stringify({ schemaVersion: 6, layerIds: ['image'], layers: { image: { assetId: id } }, recordTables: [] });
+    const document = JSON.stringify({
+      schemaVersion, layerIds: ['image'], layers: { image: { assetId: id } },
+      ...(schemaVersion >= 6 ? { recordTables: [] } : {}),
+    });
     db.prepare('INSERT INTO boards VALUES (?, ?, ?, ?, ?)').run('board-one', 'Synthetic board', 1, 2, document);
     db.prepare('INSERT INTO assets VALUES (?, ?, ?, ?, ?, ?)').run(id, 'image/png', bytes.length, 1, 1, 3);
     const assets = join(directory, 'assets', id.slice(0, 2));
@@ -40,10 +43,13 @@ function databaseAt(directory, includeData = true) {
   return path;
 }
 
-function addBoard(databasePath, title, assetId) {
+function addBoard(databasePath, title, assetId, schemaVersion = 2) {
   const db = new DatabaseSync(databasePath);
   const layer = assetId ? { image: { assetId } } : {};
-  const document = JSON.stringify({ schemaVersion: 6, layerIds: Object.keys(layer), layers: layer, recordTables: [] });
+  const document = JSON.stringify({
+    schemaVersion, layerIds: Object.keys(layer), layers: layer,
+    ...(schemaVersion >= 6 ? { recordTables: [] } : {}),
+  });
   db.prepare('INSERT INTO boards VALUES (?, ?, ?, ?, ?)').run('board-one', title, 1, 2, document);
   db.close();
 }
@@ -63,7 +69,7 @@ test('backup is atomic, includes a consistent database and assets, skips unchang
   const { createBackup, readBackupHeader, verifyBackup } = await backupTools;
   const { restoreTest } = await restoreTools;
   const data = source('roundtrip');
-  const database = databaseAt(data);
+  const database = databaseAt(data, true, 6);
   const destination = join(data, 'backups');
   const fixedTime = new Date('2026-11-25T12:00:00.000Z');
   const backup = await createBackup({ database, destination, now: fixedTime });
