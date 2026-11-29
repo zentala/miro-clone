@@ -162,7 +162,7 @@ export async function importMigrationPackage(pkg: MigrationPackage, options: Imp
             const boardRow = db.prepare("SELECT document FROM boards WHERE id=?").get(boardId) as { document: string } | undefined;
             if (!boardRow) throw new Error("Import target board was removed");
             const current = JSON.parse(boardRow.document);
-            if (current.layerIds?.length || Object.keys(current.layers ?? {}).length) {
+            if (current.layerIds?.length || Object.keys(current.layers ?? {}).length || current.recordTables?.length) {
                 throw new Error("Cannot resume import because the destination board has local edits");
             }
             db.prepare("UPDATE boards SET document=?, updated_at=? WHERE id=?").run(JSON.stringify(document), Date.now(), boardId);

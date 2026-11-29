@@ -171,13 +171,21 @@ test('records interrupted work and resumes from its durable package without crea
     localEdit.layers['local-edit-after-interruption'] = {
         type: 0, x: 12, y: 34, width: 56, height: 78, fill: { r: 1, g: 2, b: 3 }, value: 'Keep this edit',
     };
+    const localTable = {
+        id: 'local-table-after-interruption',
+        columns: [{ id: 'title', name: 'Title', type: 'text' }],
+        rows: [{ id: 'local-row', cells: { title: 'Keep this table' } }],
+    };
+    localEdit.recordTables.push(localTable);
     updateBoard(destination.id, { document: localEdit });
     const savedLocalEdit = getBoard(destination.id).document;
     putGif();
     await assert.rejects(() => resumeInterruptedImport(interrupted[0].packageHash, { assetsDirectory }), /destination board has local edits/);
     assert.deepEqual(getBoard(destination.id).document, savedLocalEdit);
+    assert.deepEqual(getBoard(destination.id).document.recordTables, [localTable]);
     assert.equal(listInterruptedImports().length, 1);
     assert.equal(listInterruptedImports()[0].state, 'interrupted');
+    assert.match(listInterruptedImports()[0].error, /destination board has local edits/);
     const boardCountAfter = new DatabaseSync(databasePath, { readOnly: true });
     try { assert.equal(boardCountAfter.prepare('SELECT COUNT(*) AS count FROM boards').get().count, expectedBoardCount); }
     finally { boardCountAfter.close(); }
