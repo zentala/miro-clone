@@ -1,5 +1,6 @@
 import type { Board, BoardDocument } from "../types/board";
 import type { Color, Layer } from "../types/canvas";
+import type { RecordTable } from "../types/record-table";
 import { assertRelations, getDescendantLayerIds } from "../lib/document-version";
 
 export const LOCKED_GEOMETRY_NOTICE = "This object is locked. Unlock it before changing its geometry, parent, order, fill, text, or deleting it.";
@@ -99,12 +100,18 @@ export class DocumentEdit {
     before: BoardDocument | null = null;
     private copied = new Set<string>();
     private copiedLayerIds = false;
+    private copiedRecordTables = false;
     constructor(public document: BoardDocument) {}
     /** Must run before any write to the document. */
     begin() {
         if (this.before) return;
         const { document } = this;
-        this.before = { ...document, layerIds: [...document.layerIds], layers: { ...document.layers } };
+        this.before = {
+            ...document,
+            layerIds: [...document.layerIds],
+            layers: { ...document.layers },
+            recordTables: [...document.recordTables],
+        };
     }
     /** The layer object this edit may change in place, copied on first use. */
     writableLayer(id: string): Layer | undefined {
@@ -131,12 +138,22 @@ export class DocumentEdit {
         }
         return this.document.layerIds;
     }
+    writableRecordTables(): RecordTable[] {
+        this.begin();
+        if (!this.copiedRecordTables) {
+            this.document.recordTables = [...this.document.recordTables];
+            this.copiedRecordTables = true;
+        }
+        return this.document.recordTables;
+    }
     /** True when the content differs from the snapshot; compares only layers that were written. */
     changed(): boolean {
         const { before, document } = this;
         if (!before) return false;
         if (before.layerIds.length !== document.layerIds.length ||
             before.layerIds.some((id, index) => id !== document.layerIds[index])) return true;
+        if (before.recordTables !== document.recordTables &&
+            JSON.stringify(before.recordTables) !== JSON.stringify(document.recordTables)) return true;
         const ids = Object.keys(before.layers);
         if (ids.length !== Object.keys(document.layers).length) return true;
         return ids.some(id => before.layers[id] !== document.layers[id] &&
@@ -195,6 +212,35 @@ export class LayerList {
     toImmutable(): readonly string[] { return [...this.ids]; }
 }
 
+/** Copy-on-write access to ordered document-level record tables. */
+export class RecordTableList {
+    constructor(private edit: DocumentEdit) {}
+    private get tables() { return this.edit.document.recordTables; }
+    get length() { return this.tables.length; }
+    get(id: string): RecordTable | undefined {
+        const table = this.tables.find(entry => entry.id === id);
+        return table ? structuredClone(table) : undefined;
+    }
+    push(table: RecordTable) { this.edit.writableRecordTables().push(structuredClone(table)); }
+    set(table: RecordTable) {
+        const tables = this.edit.writableRecordTables();
+        const index = tables.findIndex(entry => entry.id === table.id);
+        if (index < 0) tables.push(structuredClone(table));
+        else tables[index] = structuredClone(table);
+    }
+    delete(id: string) {
+        const index = this.tables.findIndex(table => table.id === id);
+        if (index >= 0) this.edit.writableRecordTables().splice(index, 1);
+    }
+    move(from: number, to: number) {
+        if (from === to || from < 0 || from >= this.tables.length || to < 0 || to >= this.tables.length) return;
+        const tables = this.edit.writableRecordTables();
+        const [table] = tables.splice(from, 1);
+        tables.splice(to, 0, table);
+    }
+    toImmutable(): readonly RecordTable[] { return structuredClone(this.tables); }
+}
+
 /** Moves selected objects and every descendant once, keeping all relative geometry. */
 export function moveLayerSubtrees(layers: LayerMap, layerIds: readonly string[], selectedIds: readonly string[], offset: { x: number; y: number }) {
     const snapshot = layers.toImmutable();
@@ -244,9 +290,10 @@ export class BoardStore {
         this.listeners.forEach(listener => listener());
     }
     storage = {
-        get: <K extends "layers" | "layerIds">(key: K): K extends "layers" ? LayerMap : LayerList => {
+        get: <K extends "layers" | "layerIds" | "recordTables">(key: K): K extends "layers" ? LayerMap : K extends "layerIds" ? LayerList : RecordTableList => {
             const edit = this.edit ?? new DocumentEdit(this.document);
-            return (key === "layers" ? new LayerMap(edit) : new LayerList(edit)) as K extends "layers" ? LayerMap : LayerList;
+            const collection = key === "layers" ? new LayerMap(edit) : key === "layerIds" ? new LayerList(edit) : new RecordTableList(edit);
+            return collection as K extends "layers" ? LayerMap : K extends "layerIds" ? LayerList : RecordTableList;
         },
     };
     history = {

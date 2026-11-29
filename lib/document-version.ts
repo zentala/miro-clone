@@ -6,9 +6,10 @@
 import type { BoardDocument } from "../types/board";
 import { LayerType, type Layer } from "../types/canvas";
 import { isHttpSourceUrl } from "../types/extraction";
+import { validateRecordTable } from "./record-tables";
 
 /** Schema this application writes. Adding a layer type or field bumps it and adds an upgrade step. */
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 6;
 /** Documents saved before explicit versioning have no schemaVersion field. */
 export const LEGACY_SCHEMA_VERSION = 1;
 /**
@@ -46,7 +47,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function createEmptyDocument(): BoardDocument {
-    return { schemaVersion: CURRENT_SCHEMA_VERSION, layerIds: [], layers: {} };
+    return { schemaVersion: CURRENT_SCHEMA_VERSION, layerIds: [], layers: {}, recordTables: [] };
 }
 
 function isColor(value: unknown): boolean {
@@ -114,8 +115,10 @@ export function validateDocument(value: unknown): BoardDocument {
     if (value.schemaVersion !== CURRENT_SCHEMA_VERSION) {
         fail("unsupported-version", `Expected schema version ${CURRENT_SCHEMA_VERSION}`);
     }
-    const { layerIds, layers } = value;
-    if (!Array.isArray(layerIds) || !isRecord(layers)) fail("invalid-schema", "Document needs layerIds and layers");
+    const { layerIds, layers, recordTables } = value;
+    if (!Array.isArray(layerIds) || !isRecord(layers) || !Array.isArray(recordTables)) {
+        fail("invalid-schema", "Document needs layerIds, layers and recordTables");
+    }
     if (layerIds.length > MAX_LAYERS) fail("invalid-schema", `Boards hold at most ${MAX_LAYERS} objects`);
     const ordered = new Set<string>();
     for (const id of layerIds) {
@@ -127,6 +130,14 @@ export function validateDocument(value: unknown): BoardDocument {
     }
     for (const id of Object.keys(layers)) {
         if (!ordered.has(id)) fail("missing-reference", `Layer ${id} is missing from the paint order`);
+    }
+    const tableIds = new Set<string>();
+    for (let index = 0; index < recordTables.length; index++) {
+        const table = recordTables[index];
+        const result = validateRecordTable(table);
+        if (!result.valid) fail("invalid-schema", `Record table ${index} is invalid: ${result.errors.join("; ")}`);
+        if (tableIds.has(result.value.id)) fail("duplicate-id", `Record table ${result.value.id} appears more than once`);
+        tableIds.add(result.value.id);
     }
     const document = value as BoardDocument;
     assertRelations(document);
