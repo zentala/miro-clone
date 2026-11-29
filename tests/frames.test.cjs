@@ -38,25 +38,25 @@ test('frame paint order is a stable topological order after assigning a later an
 });
 
 test('only a frame can be the persistent parent of a layer', () => {
-    const valid = { schemaVersion: 5, layerIds: ['frame', 'child'], layers: {
+    const valid = { schemaVersion: 6, layerIds: ['frame', 'child'], layers: {
         frame: frame(0, 0),
         child: shape(500, 600, { parentId: 'frame' }),
-    } };
+    }, recordTables: [] };
     assert.deepEqual(version.validateDocument(valid), valid);
 
-    const invalid = { schemaVersion: 5, layerIds: ['shape-parent', 'child'], layers: {
+    const invalid = { schemaVersion: 6, layerIds: ['shape-parent', 'child'], layers: {
         'shape-parent': shape(0, 0),
         child: shape(50, 50, { parentId: 'shape-parent' }),
-    } };
+    }, recordTables: [] };
     assert.throws(() => version.validateDocument(invalid), error => error.code === 'invalid-schema');
 });
 
 test('nested frame assignment orders ancestors first; shrink, move, undo and redo preserve descendants once', async () => {
-    const document = { schemaVersion: 5, layerIds: ['inner', 'outer', 'shape'], layers: {
+    const document = { schemaVersion: 6, layerIds: ['inner', 'outer', 'shape'], layers: {
         shape: shape(500, 600, { parentId: 'inner' }),
         outer: frame(10, 20),
         inner: frame(40, 50, { name: 'Inner' }),
-    } };
+    }, recordTables: [] };
     const board = new BoardStore({ id: 'frames', title: 'Synthetic', createdAt: 1, updatedAt: 1, document });
     const previousFetch = globalThis.fetch;
     globalThis.fetch = async () => ({ ok: true });

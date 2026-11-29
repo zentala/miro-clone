@@ -26,7 +26,7 @@ function setup(layers = { outer: frame(), inner: frame('outer'), child: rectangl
     const ids = Object.keys(layers);
     globalThis.fetch = async () => ({ ok: true });
     const store = new BoardStore({ id: 'board', title: 'Locks', createdAt: 1, updatedAt: 1,
-        document: { schemaVersion: 5, layerIds: ids, layers } });
+        document: { schemaVersion: 6, layerIds: ids, layers, recordTables: [] } });
     return store;
 }
 

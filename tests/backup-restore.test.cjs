@@ -29,7 +29,7 @@ function databaseAt(directory, includeData = true) {
   if (includeData) {
     const bytes = Buffer.from('generated synthetic image fixture');
     const id = createHash('sha256').update(bytes).digest('hex');
-    const document = JSON.stringify({ schemaVersion: 2, layerIds: ['image'], layers: { image: { assetId: id } } });
+    const document = JSON.stringify({ schemaVersion: 6, layerIds: ['image'], layers: { image: { assetId: id } }, recordTables: [] });
     db.prepare('INSERT INTO boards VALUES (?, ?, ?, ?, ?)').run('board-one', 'Synthetic board', 1, 2, document);
     db.prepare('INSERT INTO assets VALUES (?, ?, ?, ?, ?, ?)').run(id, 'image/png', bytes.length, 1, 1, 3);
     const assets = join(directory, 'assets', id.slice(0, 2));
@@ -43,7 +43,7 @@ function databaseAt(directory, includeData = true) {
 function addBoard(databasePath, title, assetId) {
   const db = new DatabaseSync(databasePath);
   const layer = assetId ? { image: { assetId } } : {};
-  const document = JSON.stringify({ schemaVersion: 2, layerIds: Object.keys(layer), layers: layer });
+  const document = JSON.stringify({ schemaVersion: 6, layerIds: Object.keys(layer), layers: layer, recordTables: [] });
   db.prepare('INSERT INTO boards VALUES (?, ?, ?, ?, ?)').run('board-one', title, 1, 2, document);
   db.close();
 }
