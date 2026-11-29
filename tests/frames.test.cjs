@@ -9,7 +9,7 @@ const ts = require('typescript');
 const root = resolve(__dirname, '..');
 const owned = mkdtempSync(join(tmpdir(), 'miro-frames-'));
 after(() => rmSync(owned, { recursive: true, force: true }));
-const sources = ['types/extraction.ts', 'types/canvas.ts', 'types/board.ts', 'lib/document-version.ts', 'store/use-board-store.ts'];
+const sources = ['types/extraction.ts', 'types/canvas.ts', 'types/board.ts', 'lib/document-version.ts', 'lib/record-tables.ts', 'store/use-board-store.ts'];
 for (const file of sources) {
     const { outputText } = ts.transpileModule(readFileSync(join(root, file), 'utf8'), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
