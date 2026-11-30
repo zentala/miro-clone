@@ -9,8 +9,9 @@ const { dateSegment } = require('./record-table-ax.cjs');
 test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, async t => {
     const { origin, page, evaluate, click, until, saved } = await createCriticalEditor(t);
     let step = 'setup';
-    const evidence = join(__dirname, '../.plan/e001-t19-evidence/matrix-r5');
+    const evidence = join(__dirname, '../.plan/e001-t19-evidence/matrix-r7');
     await mkdir(evidence, { recursive: true });
+    const screenshot = async name => { const shot = await page('Page.captureScreenshot',{format:'png'}); await writeFile(join(evidence, name),Buffer.from(shot.data,'base64')); };
     try {
     await page('Page.navigate', { url: origin });
     await until('dashboard', () => evaluate('document.querySelector("h1")?.textContent === "Boards" && !document.body.textContent.includes("Loading boards")'));
@@ -52,6 +53,7 @@ test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, asy
     await page('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 700, y: 650, deltaX: -550, deltaY: 0 });
     await until('table returned to viewport', () => evaluate('document.querySelector("[data-record-table]").getBoundingClientRect().x > 300'));
     await click('button[title="Rename table"]');
+    await screenshot('title-focus.png');
     await page('Input.dispatchKeyEvent', { type: 'keyDown', key: 'a', code: 'KeyA', modifiers: 2, windowsVirtualKeyCode: 65 });
     await page('Input.insertText', { text: 'Synthetic table' });
     await page('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
@@ -61,6 +63,7 @@ test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, asy
     await page('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
     await click('button[aria-label="Status column settings"]');
     await click('button[aria-label="Colour of To do: Gray"]');
+    await screenshot('choice-palette.png');
     await click('button[aria-label="Purple"]');
     step = 'dismiss nested palette and Status';
     await until('closed palette unmounted', () => evaluate(`!document.querySelector('[data-radix-popper-content-wrapper] [role="dialog"][data-state="closed"]')`));
@@ -96,6 +99,7 @@ test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, asy
     await page('Input.dispatchMouseEvent', {type:'mouseMoved',...hoverPoint});
     await until('hover shows add row', () => evaluate(`!!document.querySelector('button[aria-label="Add row"]')`));
     assert.equal(await evaluate(`!!document.querySelector('button[aria-label="Lock selected objects"]')`), false);
+    await screenshot('hover-unselected.png');
     before = await tableSnapshot();
     await page('Input.dispatchMouseEvent', {type:'mousePressed',...hoverPoint,button:'left',buttons:1,clickCount:1});
     await page('Input.dispatchMouseEvent', {type:'mouseReleased',...hoverPoint,button:'left',buttons:0,clickCount:1});
@@ -245,6 +249,7 @@ test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, asy
     const shorter = await waitDoc('shorter size saved', doc => doc.layers[before.id].height < resized.layers[before.id].height);
     assert.equal((shorter.layers[before.id].height - 48) % 36,0);
     assert.ok(shorter.layers[before.id].height >= 48 + 72);
+    await screenshot('shortened.png');
     step = 'lock and unlock';
     await click('button[aria-label="Table actions"]'); await menuItem('Lock table');
     await waitDoc('lock saved', doc => doc.layers[before.id].locked === true);

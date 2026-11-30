@@ -376,4 +376,8 @@ test('v6 table data migrates intact and v7 table layers require their dataset', 
     const linked = { schemaVersion: 7, layerIds: ['layer'], layers: { layer }, recordTables: [table] };
     assert.deepEqual(version.validateDocument(linked), linked);
     assert.throws(() => version.validateDocument({ ...linked, recordTables: [] }), error => error.code === 'missing-reference');
+    const alias = { ...linked, layerIds: ['layer', 'copy'], layers: { layer, copy: { ...layer, x: 30 } } };
+    assert.throws(() => version.validateDocument(alias), error => error.code === 'duplicate-id');
+    const separate = { ...alias, layers: { ...alias.layers, copy: { ...layer, tableId: 'copy-data' } }, recordTables: [table, { ...table, id: 'copy-data' }] };
+    assert.deepEqual(version.validateDocument(separate), separate);
 });

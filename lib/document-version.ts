@@ -141,10 +141,13 @@ export function validateDocument(value: unknown): BoardDocument {
         if (tableIds.has(result.value.id)) fail("duplicate-id", `Record table ${result.value.id} appears more than once`);
         tableIds.add(result.value.id);
     }
+    const linkedTables = new Set<string>();
     for (const id of layerIds) {
         const layer = layers[id] as Layer;
-        if (layer.type === LayerType.RecordTable && !tableIds.has(layer.tableId))
-            fail("missing-reference", `Layer ${id} references missing record table ${layer.tableId}`);
+        if (layer.type !== LayerType.RecordTable) continue;
+        if (!tableIds.has(layer.tableId)) fail("missing-reference", `Layer ${id} references missing record table ${layer.tableId}`);
+        if (linkedTables.has(layer.tableId)) fail("duplicate-id", `Record table ${layer.tableId} is linked by more than one layer`);
+        linkedTables.add(layer.tableId);
     }
     const document = value as BoardDocument;
     assertRelations(document);

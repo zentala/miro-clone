@@ -213,6 +213,11 @@ async function createCriticalEditor(t) {
     context.stop = stop;
     context.step = step;
     context.page = page;
+    context.onPageEvent = (method, listener) => {
+        const handler = (event, session) => { if (session === sessionId) listener(event); };
+        cdp.on(method, handler);
+        return () => cdp.off(method, handler);
+    };
     context.origin = origin;
     context.evaluate = evaluate;
     context.click = click;

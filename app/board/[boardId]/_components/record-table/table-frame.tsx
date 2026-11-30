@@ -16,6 +16,8 @@ type TableFrameProps = {
     scrollTop: number;
     themeClass: string;
     locked: boolean;
+    ownLocked: boolean;
+    ancestorLocked: boolean;
     showControls: boolean;
     actions: TableActions;
     /** Select this table without touching the board's drag state; band controls call it first. */
@@ -44,7 +46,7 @@ export function TableFrame(props: TableFrameProps) {
                 className="pointer-events-auto flex h-full w-6 shrink-0 cursor-move items-center justify-center text-neutral-500">
                 <GripHorizontal className="h-4 w-4" aria-hidden="true" />
             </div>
-            <TableTitle name={table.name ?? "Table"} locked={locked} showMenu={showControls} themeClass={themeClass} actions={actions}
+            <TableTitle name={table.name ?? "Table"} locked={locked} ownLocked={props.ownLocked} ancestorLocked={props.ancestorLocked} showMenu={showControls} themeClass={themeClass} actions={actions}
                 select={select} onToggleLock={props.onToggleLock} onAddColumn={onAddColumn} />
         </div>
         {edit && <div className="contents" onPointerDown={stop} onPointerUp={stop}>

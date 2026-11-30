@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import { useBoardSelector, useLocalBoard, useSelf } from "@/hooks/use-local-board";
 import { isEffectivelyLocked, toggleObjectLocks } from "@/lib/object-locks";
-import type { RecordTableLayer } from "@/types/canvas";
+import { CanvasMode, type RecordTableLayer } from "@/types/canvas";
 import type { RecordCellValue } from "@/types/record-table";
 import { BAND, clampTableSize, ROW_HEIGHT } from "./geometry";
-import { useTablePresentation } from "./presentation";
 import { TableFrame } from "./table-frame";
 import { TableGrid, type CellRef } from "./table-grid";
 import { useTableActions } from "./use-table-actions";
@@ -14,6 +13,7 @@ import { useTableActions } from "./use-table-actions";
 type RecordTableViewProps = {
     id: string;
     layer: RecordTableLayer;
+    canvasMode: CanvasMode;
     onPointerDown: (event: React.PointerEvent, id: string) => void;
 };
 
@@ -24,12 +24,13 @@ const stop = (event: React.PointerEvent) => event.stopPropagation();
  * A record table on the board. Two levels: the frame band is the object (grab, move, add, reorder),
  * the grid is the content (one click edits a cell, a header click opens the column menu).
  */
-export function RecordTableView({ id, layer, onPointerDown }: RecordTableViewProps) {
+export function RecordTableView({ id, layer, onPointerDown, canvasMode }: RecordTableViewProps) {
     const store = useLocalBoard();
     const table = useBoardSelector(current => current.document.recordTables.find(item => item.id === layer.tableId));
     const locked = useBoardSelector(current => isEffectivelyLocked(current.document, id));
     const selected = useSelf(me => me.presence.selection.length === 1 && me.presence.selection[0] === id);
-    const { bandControls, density, theme } = useTablePresentation();
+    const density = "comfortable";
+    const ancestorLocked = useBoardSelector(current => !!layer.parentId && isEffectivelyLocked(current.document, layer.parentId));
     const rowHeight = ROW_HEIGHT[density];
     const actions = useTableActions(id, layer.tableId, density);
     const [editing, setEditing] = useState<CellRef | null>(null);
@@ -42,8 +43,8 @@ export function RecordTableView({ id, layer, onPointerDown }: RecordTableViewPro
     useEffect(() => { if (needsFit && fit) actions.resize(fit); }, [needsFit, fit, actions]);
     if (!table) return null;
 
-    const themeClass = theme === "dark" ? "dark" : "";
-    const showControls = bandControls === "always" || selected || hovered;
+    const themeClass = "";
+    const showControls = selected || hovered;
     const grid = { width: Math.max(0, layer.width - 2 * BAND), height: Math.max(0, layer.height - 2 * BAND) };
     const select = () => {
         if (!selected) store.mutate(({ setMyPresence }) => setMyPresence({ selection: [id] }, { addToHistory: true }));
@@ -58,9 +59,9 @@ export function RecordTableView({ id, layer, onPointerDown }: RecordTableViewPro
     };
 
     return <foreignObject data-record-table={layer.tableId} x={layer.x} y={layer.y} width={layer.width} height={layer.height} style={{ pointerEvents: "none" }}>
-        <div className={`${themeClass} relative h-full w-full`} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
+        <div className={`${themeClass} relative h-full w-full ${canvasMode !== CanvasMode.None ? "[&_*]:!pointer-events-none" : ""}`} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
             <TableFrame table={table} frame={{ width: layer.width, height: layer.height }} grid={grid} rowHeight={rowHeight} scrollTop={scrollTop}
-                themeClass={themeClass} locked={locked} showControls={showControls} actions={actions} select={select}
+                themeClass={themeClass} locked={locked} ownLocked={!!layer.locked} ancestorLocked={ancestorLocked} showControls={showControls} actions={actions} select={select}
                 onAddColumn={() => setMenuColumnId(actions.addColumn())} onToggleLock={() => toggleObjectLocks(store, [id])}
                 onGrab={event => onPointerDown(event, id)} />
             <div data-record-table-grid className="pointer-events-auto absolute overflow-auto bg-card text-card-foreground"

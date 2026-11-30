@@ -1,7 +1,7 @@
 "use client";
 
 import { useStorage } from "@/hooks/use-local-board";
-import { LayerType } from "@/types/canvas";
+import { CanvasMode, LayerType } from "@/types/canvas";
 import { memo } from "react";
 import { Rectangle } from "./rectangle";
 import { Ellipse } from "./ellipse";
@@ -20,16 +20,17 @@ interface LayerPreviewProps {
     id: string;
     onLayerPointerDown: (e: React.PointerEvent, layerId: string) => void;
     selectionColor?: string;
+    canvasMode: CanvasMode;
 }
 
 export const LayerPreview = memo(
-    ({ id, onLayerPointerDown, selectionColor }: LayerPreviewProps) => {
+    ({ id, onLayerPointerDown, selectionColor, canvasMode }: LayerPreviewProps) => {
         const layer = useStorage((root) => root.layers.get(id));
         if (!layer) return null;
 
         switch (layer.type) {
             case LayerType.RecordTable:
-                return <RecordTableView id={id} layer={layer} onPointerDown={onLayerPointerDown} />;
+                return <RecordTableView id={id} layer={layer} onPointerDown={onLayerPointerDown} canvasMode={canvasMode} />;
             case LayerType.Frame:
                 return <Frame id={id} layer={layer} onPointerDown={onLayerPointerDown} />;
             case LayerType.Path:

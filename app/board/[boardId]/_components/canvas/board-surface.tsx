@@ -95,7 +95,7 @@ export function BoardSurface({
                     <CameraZoomContext.Provider value={camera.zoom}>
                         <g data-board-layers="true">
                             {layerIds.map((layerId) => (
-                                <LayerPreview key={layerId} id={layerId} onLayerPointerDown={onLayerPointerDown} />
+                                <LayerPreview key={layerId} id={layerId} onLayerPointerDown={onLayerPointerDown} canvasMode={canvasState.mode} />
                             ))}
                         </g>
                     </CameraZoomContext.Provider>

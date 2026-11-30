@@ -9,6 +9,8 @@ import type { TableActions } from "./use-table-actions";
 type TableTitleProps = {
     name: string;
     locked: boolean;
+    ownLocked: boolean;
+    ancestorLocked: boolean;
     showMenu: boolean;
     themeClass: string;
     actions: TableActions;
@@ -24,7 +26,7 @@ const ITEM = "flex h-9 w-full items-center gap-2 rounded px-2 text-left text-sm 
  * Table title in the top band: a click renames it in place. The "⋯" button right after the title opens the
  * table actions, so both stay on screen when a wide table runs past the viewport.
  */
-export function TableTitle({ name, locked, showMenu, themeClass, actions, select, onToggleLock, onAddColumn }: TableTitleProps) {
+export function TableTitle({ name, locked, ownLocked, ancestorLocked, showMenu, themeClass, actions, select, onToggleLock, onAddColumn }: TableTitleProps) {
     const [renaming, setRenaming] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const startRename = () => { select(); setRenaming(true); setMenuOpen(false); };
@@ -57,8 +59,8 @@ export function TableTitle({ name, locked, showMenu, themeClass, actions, select
                     <button type="button" role="menuitem" className={ITEM} disabled={locked} onClick={startRename}><Pencil className="h-4 w-4" />Rename table</button>
                     <button type="button" role="menuitem" className={ITEM} disabled={locked} onClick={() => { actions.insertRow(); setMenuOpen(false); }}><Rows3 className="h-4 w-4" />Add row</button>
                     <button type="button" role="menuitem" className={ITEM} disabled={locked} onClick={() => { setMenuOpen(false); onAddColumn(); }}><Columns3 className="h-4 w-4" />Add column</button>
-                    <button type="button" role="menuitem" className={ITEM} onClick={() => { onToggleLock(); setMenuOpen(false); }}>
-                        {locked ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}{locked ? "Unlock table" : "Lock table"}
+                    <button type="button" role="menuitem" className={ITEM} disabled={ancestorLocked} title={ancestorLocked ? "Unlock the parent frame first" : undefined} onClick={() => { onToggleLock(); setMenuOpen(false); }}>
+                        {ownLocked ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}{ownLocked ? "Unlock table" : "Lock table"}
                     </button>
                     <button type="button" role="menuitem" className={`${ITEM} text-destructive`} disabled={locked} onClick={actions.deleteTable}><Trash2 className="h-4 w-4" />Delete table</button>
                 </div>
