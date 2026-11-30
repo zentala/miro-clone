@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useBoardSelector, useLocalBoard, useSelf } from "@/hooks/use-local-board";
 import { isEffectivelyLocked, toggleObjectLocks } from "@/lib/object-locks";
 import { CanvasMode, type RecordTableLayer } from "@/types/canvas";
@@ -29,21 +29,30 @@ export function RecordTableView({ id, layer, onPointerDown, canvasMode }: Record
     const table = useBoardSelector(current => current.document.recordTables.find(item => item.id === layer.tableId));
     const locked = useBoardSelector(current => isEffectivelyLocked(current.document, id));
     const selected = useSelf(me => me.presence.selection.length === 1 && me.presence.selection[0] === id);
-    const density = "comfortable";
+    const gridRef = useRef<HTMLDivElement>(null);
+    const [scrollbarWidth, setScrollbarWidth] = useState(0);
+    useLayoutEffect(() => {
+        const grid = gridRef.current;
+        if (!grid) return;
+        const measure = () => setScrollbarWidth(grid.offsetWidth - grid.clientWidth);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(grid);
+        return () => observer.disconnect();
+    }, [table?.id]);
     const ancestorLocked = useBoardSelector(current => !!layer.parentId && isEffectivelyLocked(current.document, layer.parentId));
-    const rowHeight = ROW_HEIGHT[density];
-    const actions = useTableActions(id, layer.tableId, density);
+    const rowHeight = ROW_HEIGHT;
+    const actions = useTableActions(id, layer.tableId, scrollbarWidth);
     const [editing, setEditing] = useState<CellRef | null>(null);
     const [menuColumnId, setMenuColumnId] = useState<string | null>(null);
     const [hovered, setHovered] = useState(false);
     const [scrollTop, setScrollTop] = useState(0);
-    // Content-fit: a box taller than its rows (older data, a density change) shrinks to the rows.
-    const fit = table && clampTableSize(table, density, layer);
+    // Content-fit keeps the box within the rows and reserves the scrollbar gutter.
+    const fit = table && clampTableSize(table, layer, scrollbarWidth);
     const needsFit = !!fit && !locked && (fit.width !== layer.width || fit.height !== layer.height);
     useEffect(() => { if (needsFit && fit) actions.resize(fit); }, [needsFit, fit, actions]);
     if (!table) return null;
 
-    const themeClass = "";
     const showControls = selected || hovered;
     const grid = { width: Math.max(0, layer.width - 2 * BAND), height: Math.max(0, layer.height - 2 * BAND) };
     const select = () => {
@@ -59,15 +68,16 @@ export function RecordTableView({ id, layer, onPointerDown, canvasMode }: Record
     };
 
     return <foreignObject data-record-table={layer.tableId} x={layer.x} y={layer.y} width={layer.width} height={layer.height} style={{ pointerEvents: "none" }}>
-        <div className={`${themeClass} relative h-full w-full ${canvasMode !== CanvasMode.None ? "[&_*]:!pointer-events-none" : ""}`} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
+        <div className={`relative h-full w-full ${canvasMode !== CanvasMode.None ? "[&_*]:!pointer-events-none" : ""}`} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
             <TableFrame table={table} frame={{ width: layer.width, height: layer.height }} grid={grid} rowHeight={rowHeight} scrollTop={scrollTop}
-                themeClass={themeClass} locked={locked} ownLocked={!!layer.locked} ancestorLocked={ancestorLocked} showControls={showControls} actions={actions} select={select}
+                themeClass="" locked={locked} ownLocked={!!layer.locked} ancestorLocked={ancestorLocked} showControls={showControls} actions={actions} select={select}
                 onAddColumn={() => setMenuColumnId(actions.addColumn())} onToggleLock={() => toggleObjectLocks(store, [id])}
                 onGrab={event => onPointerDown(event, id)} />
-            <div data-record-table-grid className="pointer-events-auto absolute overflow-auto bg-card text-card-foreground"
-                style={{ left: BAND, top: BAND, width: grid.width, height: grid.height }}
+            <div ref={gridRef} data-record-table-grid tabIndex={0} aria-label="Table grid" className="pointer-events-auto absolute overflow-x-hidden overflow-y-auto bg-card text-card-foreground"
+                style={{ left: BAND, top: BAND, width: grid.width, height: grid.height, scrollbarGutter: "stable" }}
+                onKeyDown={event => { if (event.target === event.currentTarget && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) event.stopPropagation(); }}
                 onPointerDown={event => { stop(event); select(); }} onPointerUp={stop} onScroll={event => setScrollTop(event.currentTarget.scrollTop)}>
-                <TableGrid table={table} rowHeight={rowHeight} interactive={!locked} showHints={showControls && !locked} themeClass={themeClass}
+                <TableGrid table={table} rowHeight={rowHeight} interactive={!locked} showHints={showControls && !locked} themeClass=""
                     editing={locked ? null : editing} menuColumnId={menuColumnId} actions={actions}
                     onMenuColumnChange={columnId => { if (columnId) select(); setMenuColumnId(columnId); }}
                     onCellClick={cell => { if (!locked) setEditing(cell); }}

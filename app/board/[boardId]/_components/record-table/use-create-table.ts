@@ -30,7 +30,7 @@ export function useCreateTable(svgRef: RefObject<SVGSVGElement>, camera: Camera)
         const bounds = svgRef.current?.getBoundingClientRect();
         if (!bounds) return;
         const table = starterTable();
-        const size = fittedTableSize(table, "comfortable");
+        const size = fittedTableSize(table);
         const id = nanoid();
         store.mutate(({ storage, setMyPresence }) => {
             storage.get("recordTables").push(table);

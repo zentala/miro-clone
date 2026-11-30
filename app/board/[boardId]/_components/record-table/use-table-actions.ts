@@ -6,7 +6,7 @@ import { useLocalBoard } from "@/hooks/use-local-board";
 import { isEffectivelyLocked } from "@/lib/object-locks";
 import * as ops from "@/lib/record-table-ops";
 import type { RecordCellValue, RecordChoiceOption, RecordTable } from "@/types/record-table";
-import { clampTableSize, COLUMN_WIDTH, ROW_HEIGHT, type TableDensity } from "./geometry";
+import { clampTableSize, COLUMN_WIDTH, ROW_HEIGHT } from "./geometry";
 
 export type TableActions = ReturnType<typeof useTableActions>;
 
@@ -14,7 +14,7 @@ export type TableActions = ReturnType<typeof useTableActions>;
  * Every table edit is one undoable board change. When rows or columns are added or
  * removed, the layer grows or shrinks by the same amount so the table keeps fitting.
  */
-export function useTableActions(layerId: string, tableId: string, density: TableDensity) {
+export function useTableActions(layerId: string, tableId: string, scrollbarWidth: number) {
     const store = useLocalBoard();
     return useMemo(() => {
         const edit = (change: (table: RecordTable) => void) => store.mutate(({ storage }) => {
@@ -26,10 +26,10 @@ export function useTableActions(layerId: string, tableId: string, density: Table
             const before = { columns: table.columns.length, rows: table.rows.length };
             change(table);
             tables.set(table);
-            const size = clampTableSize(table, density, {
+            const size = clampTableSize(table, {
                 width: layer.get("width") + (table.columns.length - before.columns) * COLUMN_WIDTH,
-                height: layer.get("height") + (table.rows.length - before.rows) * ROW_HEIGHT[density],
-            });
+                height: layer.get("height") + (table.rows.length - before.rows) * ROW_HEIGHT,
+            }, scrollbarWidth);
             if (size.width !== layer.get("width")) layer.set("width", size.width);
             if (size.height !== layer.get("height")) layer.set("height", size.height);
         });
@@ -50,7 +50,7 @@ export function useTableActions(layerId: string, tableId: string, density: Table
                 const table = storage.get("recordTables").get(tableId);
                 const layer = storage.get("layers").get(layerId);
                 if (!table || !layer) return;
-                const next = clampTableSize(table, density, size);
+                const next = clampTableSize(table, size, scrollbarWidth);
                 if (next.width !== layer.get("width")) layer.set("width", next.width);
                 if (next.height !== layer.get("height")) layer.set("height", next.height);
             }),
@@ -69,5 +69,5 @@ export function useTableActions(layerId: string, tableId: string, density: Table
             setColumnType: (columnId: string, type: ops.RecordColumnType) => edit(table => ops.setColumnType(table, columnId, type, nanoid)),
             setChoiceOptions: (columnId: string, options: RecordChoiceOption[]) => edit(table => ops.setChoiceOptions(table, columnId, options)),
         };
-    }, [store, layerId, tableId, density]);
+    }, [store, layerId, tableId, scrollbarWidth]);
 }

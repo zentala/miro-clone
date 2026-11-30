@@ -22,6 +22,11 @@ export function useBoardCamera(svgRef: RefObject<SVGSVGElement>) {
         const svg = svgRef.current;
         if (!svg) return;
         const onWheel = (e: WheelEvent) => {
+            const grid = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-record-table-grid]") : null;
+            if (!e.ctrlKey && !e.metaKey && e.deltaY !== 0 && grid) {
+                const remaining = grid.scrollHeight - grid.clientHeight - grid.scrollTop;
+                if ((e.deltaY > 0 && remaining > 1) || (e.deltaY < 0 && grid.scrollTop > 0)) return;
+            }
             // Non-passive, so Ctrl + wheel zooms the board instead of the page.
             e.preventDefault();
             const scale = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? LINE_HEIGHT : 1;
