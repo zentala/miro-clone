@@ -2017,3 +2017,29 @@ The existing full `just check` ran in the T08 worktree and completed with fresh 
 
 - The single focused `node --test --test-concurrency=1 tests/progressive-images.test.cjs` on the same corrected T19 candidate exited 1: five tests passed, W2 measured first preview at 5,377 ms against a 4,000 ms limit. All 800 previews loaded/decoded and final accounting showed no failed or active image requests. Full log: `/tmp/miro-t19-progressive-isolated.log`.
 - This is separate from the corrected full `just check` exit 1 where two SVG Fetch requests remained active. No source or test edits, commit, or additional full gate occurred. Cause is unresolved; do not classify either run as PASS or as confirmed product defect without source evidence.
+
+## 2026-11-30 09:50 UTC — W2 baseline worktree helper requires explicit purpose
+
+- The command `wt-add .plan/worktrees/e001-w2-baseline-20261130 -Branch diag/e001-w2-baseline-20261130 -BaseRef 00d19da` exited nonzero with `A missing task requires a purpose or explicit noTask`. No worktree was created. This is a helper-argument failure, not a test result. Preserve it and use the helper's documented explicit no-task diagnostic option for the same bounded baseline test.
+
+## 2026-11-30 09:55 UTC — W2 baseline attempt lacked worktree dependencies
+
+- `tests/progressive-images.test.cjs` on the clean `00d19da` diagnostic worktree exited 1. PO inspected the output: tests 5 and 6 failed because Node could not find `e001-w2-baseline-20261130/node_modules/next/dist/bin/next`; this run is an environment/setup failure and supplies no W2 comparison evidence. Preserve `/tmp/miro-t19-progressive-main-00d19da.log` and `.exit` as a failed attempt.
+- A subsequent `herdr pane read w5P:p1W --source recent-unwrapped --lines 12` returned `{"error":{"code":"pane_not_found","message":"pane w5P:p1W not found"}}`; this does not establish whether the worktree or output files remain. Inspect the existing diagnostic location and Herdr roster before continuing.
+
+- Diagnostic status query `herdr agent list | jq -r '.result.agents[]? | select((.cwd // "")|contains("e001-w2-baseline-20261130") or .workspace_id=="w5P") | ...'` exited 5 with `jq: error (at <stdin>:1): Cannot index string with string "workspace_id"`. The response was not interpreted; no worktree or process state is inferred from this failed query. Re-read with explicit filter parentheses.
+
+## 2026-11-30 09:56 UTC — W2 baseline dependencies installed
+
+- In the clean diagnostic worktree at exact base `00d19da`, `package-lock.json` is present and `node_modules` was absent. Per the PO's instruction, `npm ci` exited 0; it added 495 packages. Its existing audit summary reported 20 vulnerabilities (5 moderate, 14 high, 1 critical); no audit fix or manifest/lock change was made.
+- The same worktree is now running its existing production-build prerequisite before the single isolated W2 baseline test. Build/test exit files do not exist yet; no W2 baseline result is available.
+
+## 2026-11-30 09:57 UTC — W2 baseline build passed; isolated test still running
+
+- On the exact `00d19da` diagnostic worktree, the authorized `npm ci` exited 0 and the existing `npm run build` prerequisite exited 0. The one isolated `node --test --test-concurrency=1 tests/progressive-images.test.cjs` has been launched with a separate log/exit pair; at this observation its exit file was not yet written. No product/test source was changed.
+
+## 2026-11-30 10:05 UTC — W2 baseline passed on main; diagnostic worktree removed
+
+- After `npm ci` exit 0 and `npm run build` exit 0 in the clean `00d19da` worktree, the single `node --test --test-concurrency=1 tests/progressive-images.test.cjs` exited 0 (6/6). W2 loaded and decoded 800/800 images; fit elapsed 2,931.7 ms, image errors 0, active/pending requests 0, uncancelled network failures 0, failed/active requests 0, failed/active image elements 0, revoked-while-referenced URLs 0. Log and numeric exit are `/tmp/miro-t19-progressive-main-00d19da-npmci.log` and `.exit`.
+- Compared with the held T19 candidate's isolated 5,377 ms timing failure and full-gate failure with two active SVG requests, this baseline implicates the candidate but establishes no specific source defect. Follow the PO disposition: keep it held; no correction or T19 source work now. The earlier missing-dependency baseline exit 1 stays a separate environment failure.
+- After preserving logs, verified the diagnostic branch tip was an ancestor of `main`, closed the owned Herdr tab, removed the worktree with `wt-remove`, and deleted its merged branch. No package manifests or source files changed.

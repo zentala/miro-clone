@@ -90,6 +90,14 @@ For real data, access or production, preserve separate existing approval/backup 
   is HELD: not accepted, not integrated, no further source work on it. Its full
   `just check` exit 1 (W2 active requests) and isolated W2 exit 1 (5,377 ms vs
   4,000 ms) remain recorded failures.
+- W2 baseline (2026-11-30, dm-miro, verified by PO from the log): exact `main`
+  00d19da, isolated `tests/progressive-images.test.cjs` exit 0, 6/6, W2 first fit
+  2,931.7 ms, 800/800 loads and decodes, 0 active/failed requests
+  (`/tmp/miro-t19-progressive-main-00d19da-npmci.log`). An earlier baseline attempt
+  failed only because dependencies were missing (environment, no W2 evidence).
+  The held UI candidate is therefore implicated in both W2 failures; no specific
+  defect is established. Any UI delivery after the mockup is accepted must pass
+  W2 inside the full `just check` and explain or remove the candidate's W2 effect.
 - Mockup commissioned to the persistent UX designer `ux-miro` (Claude Fable,
   w5P): [brief](../../../po/BRIEF-2026-11-30-t19-mockup.md). After the operator's
   explicit acceptance, PO records the exact words, mockup link and accepted scope

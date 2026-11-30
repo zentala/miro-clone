@@ -17,7 +17,7 @@ handoff_ref: "../HANDOFF.md"
 verification: ["just check"]
 commit: "docs(extraction): [E001-T13] define extraction contract and hand off external-owner work"
 completion: "No"
-execution: "local-draft-verified-awaiting-po-agreement-and-owner-receipt"
+execution: "local-draft-verified-awaiting-owner-receipt"
 phase: 6
 completed_at: null
 commits: []
@@ -88,7 +88,7 @@ amendment. T14 needs a product URL on a host an adapter supports.
 
 External owner/capability is NOT_CHECKED during planning. Lack of external delivery holds actual integration, not this bounded consumer contract.
 
-Current state: pending; completion No. A local app-only draft has source and existing-check PASS evidence, but final-version agreement by the miro-clone PO remains pending, including review of the documented owner-source/CONTRACT price discrepancy. The actual external handoff and consumer receipt remain NOT_CHECKED. No external repository work, integration, push or deployment is claimed. The T13 check also left two tracked `tests/capacity/t05-visual-review-{wide,narrow}.png` files modified in its worktree; preserve them separately from the six draft paths, with no UI/image acceptance claim. Points estimate scope, not a numeric time/token limit.
+Current state: pending; completion No. The local app-only draft has source and existing-check PASS evidence, and the miro-clone PO agreed to the local v1 contract on 2026-11-30 (see the decision below). External-owner origin and documentation updates, implementation and consumer receipt remain NOT_CHECKED. No external repository work, integration, push or deployment is claimed. The T13 check also left two tracked `tests/capacity/t05-visual-review-{wide,narrow}.png` files modified in its worktree; preserve them separately from the six draft paths, with no UI/image acceptance claim. Points estimate scope, not a numeric time/token limit.
 For real data, access or production, preserve separate existing approval/backup boundaries.
 
 ## PO agreement on the local contract (2026-11-30)
