@@ -68,6 +68,7 @@ export function validateRecordTable(input: unknown): RecordTableValidation {
   if (!isObject(input) || !isId(input.id) || !Array.isArray(input.columns) || !Array.isArray(input.rows)) {
     return { valid: false, errors: ['table must have an id and ordered columns and rows'] };
   }
+  if (input.name !== undefined && !isId(input.name)) errors.push('name must be a non-empty string when present');
 
   const columns = input.columns.filter((column, index) => validateColumn(column, `columns[${index}]`, errors));
   const columnIds = new Set(columns.map((column) => column.id));
@@ -104,5 +105,5 @@ export function validateRecordTable(input: unknown): RecordTableValidation {
   });
 
   if (errors.length > 0) return { valid: false, errors };
-  return { valid: true, value: { id: input.id, columns, rows } };
+  return { valid: true, value: { id: input.id, ...(input.name === undefined ? {} : { name: input.name as string }), columns, rows } };
 }

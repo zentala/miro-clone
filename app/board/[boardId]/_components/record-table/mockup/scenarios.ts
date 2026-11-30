@@ -45,7 +45,7 @@ function planTable(): RecordTable {
         cells: Object.fromEntries([task, pick(status, statusIndex), pick(owner, ownerIndex), start, estimate, notes]
             .map((value, index) => [columns[index].id, value])),
     }));
-    return { id: nanoid(), columns, rows };
+    return { id: nanoid(), name: "Migration plan", columns, rows };
 }
 
 function drawings(tableBottom: number): Layer[] {

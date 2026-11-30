@@ -97,13 +97,13 @@ export function TableGrid(props: TableGridProps) {
     return <table className="w-full table-fixed border-separate border-spacing-0 text-sm" style={{ minWidth: table.columns.length * MIN_COLUMN_WIDTH }}>
         <thead>{grid.getHeaderGroups().map(group => <tr key={group.id}>
             {group.headers.map(header => <th key={header.id} scope="col" style={{ height: rowHeight }}
-                className="sticky top-0 z-10 border-b border-r border-b-neutral-300 bg-neutral-100 p-0 last:border-r-0 dark:border-b-neutral-600 dark:bg-neutral-900">
+                className="sticky top-0 z-10 border-b border-r border-neutral-200 border-b-neutral-300 bg-neutral-100 p-0 last:border-r-0 dark:border-neutral-700 dark:border-b-neutral-600 dark:bg-neutral-900">
                 {renderDef(header.column.columnDef.header, header.getContext())}
             </th>)}
         </tr>)}</thead>
         <tbody>{grid.getRowModel().rows.map(row => <tr key={row.id}>
             {row.getVisibleCells().map(cell => <td key={cell.id} style={{ height: rowHeight }}
-                className="relative border-b border-r p-0 last:border-r-0 [tr:last-child>&]:border-b-0">
+                className="relative border-b border-r border-neutral-200 p-0 last:border-r-0 [tr:last-child>&]:border-b-0 dark:border-neutral-700">
                 {renderDef(cell.column.columnDef.cell, cell.getContext())}
             </td>)}
         </tr>)}</tbody>

@@ -38,6 +38,8 @@ export type RecordRow = {
 
 export type RecordTable = {
   id: string;
+  /** Title shown in the table's frame; absent means "Table". */
+  name?: string;
   columns: RecordColumn[];
   rows: RecordRow[];
 };

@@ -38,16 +38,23 @@ interface ColorButtonProps {
     onClick: (color: Color) => void;
 }
 
-const ColorButton = ({ color, onClick }: ColorButtonProps) => {
-    return (
-        <button
-            className="w-8 h-8 items-center flex justify-center hover:opacity-75 transition"
-            onClick={() => onClick(color)}
-        >
-            <div
-                className="h-8 w-8 rounded-md border border-neutral-300"
-                style={{ backgroundColor: colorToCss(color) }}
-            />
-        </button>
-    );
-};
+const ColorButton = ({ color, onClick }: ColorButtonProps) => (
+    <ColorSwatch css={colorToCss(color)} onClick={() => onClick(color)} />
+);
+
+interface ColorSwatchProps {
+    /** Any CSS colour shown in the 32 px square. */
+    css: string;
+    onClick: () => void;
+    label?: string;
+    selected?: boolean;
+}
+
+/** The board's colour square: the fill palette and record-table option colours both use it. */
+export const ColorSwatch = ({ css, onClick, label, selected }: ColorSwatchProps) => (
+    <button type="button" aria-label={label} title={label} aria-pressed={selected}
+        className="w-8 h-8 items-center flex justify-center hover:opacity-75 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+        onClick={onClick}>
+        <div className={`h-8 w-8 rounded-md border ${selected ? "border-2 border-blue-500" : "border-neutral-300"}`} style={{ backgroundColor: css }} />
+    </button>
+);

@@ -85,6 +85,10 @@ export function deleteColumn(table: RecordTable, columnId: string) {
   table.rows.forEach((row) => { delete row.cells[columnId]; });
 }
 
+export function renameTable(table: RecordTable, name: string) {
+  if (name.trim()) table.name = name.trim();
+}
+
 export function renameColumn(table: RecordTable, columnId: string, name: string) {
   const column = table.columns.find((item) => item.id === columnId);
   if (column && name.trim()) column.name = name.trim();

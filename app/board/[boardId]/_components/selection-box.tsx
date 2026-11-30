@@ -23,7 +23,9 @@ export const SelectionBox = memo(
         const isShowingHandles = useStorage(
             (root) =>
                 soleLayerId &&
-                root.layers.get(soleLayerId)?.type !== LayerType.Path
+                root.layers.get(soleLayerId)?.type !== LayerType.Path &&
+                // A record table resizes from the grip in its own frame, which keeps whole rows.
+                root.layers.get(soleLayerId)?.type !== LayerType.RecordTable
         );
 
         const bounds = useSelectionBounds();
