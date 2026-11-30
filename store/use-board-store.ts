@@ -1,5 +1,5 @@
 import type { Board, BoardDocument } from "../types/board";
-import type { Color, Layer } from "../types/canvas";
+import { LayerType, type Color, type Layer } from "../types/canvas";
 import type { RecordTable } from "../types/record-table";
 import { assertRelations, getDescendantLayerIds } from "../lib/document-version";
 
@@ -188,8 +188,13 @@ export class LayerMap {
     delete(id: string) {
         this.edit.begin();
         const layers = this.edit.document.layers;
-        const parentId = layers[id]?.parentId;
+        const removed = layers[id];
+        const parentId = removed?.parentId;
         delete layers[id];
+        if (removed?.type === LayerType.RecordTable && !Object.values(layers).some(layer =>
+            layer.type === LayerType.RecordTable && layer.tableId === removed.tableId)) {
+            new RecordTableList(this.edit).delete(removed.tableId);
+        }
         // Children keep their absolute geometry and move up one level instead of referencing a missing parent.
         for (const [childId, layer] of Object.entries(layers)) {
             if (layer.parentId !== id) continue;

@@ -9,6 +9,7 @@ check:
     node --test --test-concurrency=1 tests/packaging.test.cjs
     node --test --test-concurrency=1 tests/document-model.test.cjs
     node --test --test-concurrency=1 tests/record-tables.test.cjs
+    node --test --test-concurrency=1 tests/record-table-ui.test.cjs
     node --test --test-concurrency=1 tests/locks.test.cjs
     node --test --test-concurrency=1 tests/frames.test.cjs
     node --test --test-concurrency=1 tests/image-workflow.test.cjs

@@ -123,3 +123,30 @@ test('cursor-only presence updates do not re-render; selection and content chang
     store.mutate(({ storage }) => { storage.get('layers').get('a').set('x', 4); });
     assert.equal(store.notice, null, 'The next change clears the notice');
 });
+
+test('deleting table layers preserves shared data until the last reference and undo restores it', async () => {
+    const { store } = setup();
+    const table = { id: 'table', columns: [{ id: 'name', name: 'Name', type: 'text' }], rows: [{ id: 'row', cells: { name: 'Value' } }] };
+    const { LocalObject } = require(join(owned, 'store/use-board-store.js'));
+    store.mutate(({ storage }) => {
+        storage.get('recordTables').push(table);
+        for (const id of ['first', 'second']) {
+            storage.get('layers').set(id, new LocalObject({ type: 8, x: 0, y: 0, width: 200, height: 100, tableId: table.id }));
+            storage.get('layerIds').push(id);
+        }
+    });
+    const remove = id => store.mutate(({ storage }) => {
+        storage.get('layers').delete(id);
+        const ids = storage.get('layerIds'); ids.delete(ids.indexOf(id));
+    });
+    remove('first');
+    assert.deepEqual(store.document.recordTables, [table]);
+    remove('second');
+    assert.deepEqual(store.document.recordTables, []);
+    store.history.undo();
+    assert.deepEqual(store.document.recordTables, [table]);
+    assert.equal(store.document.layers.second.tableId, table.id);
+    store.history.redo();
+    assert.deepEqual(store.document.recordTables, []);
+    await store.queue;
+});

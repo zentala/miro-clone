@@ -9,6 +9,7 @@ import {
     Redo2,
     Square,
     StickyNote,
+    Table2,
     TypeIcon,
     Undo2,
 } from "lucide-react";
@@ -24,6 +25,7 @@ interface ToolbarProps {
     canUndo: boolean;
     canRedo: boolean;
     onImportImage: (file: File) => Promise<void>;
+    onCreateTable: () => void;
 }
 
 const Toolbar = ({
@@ -34,6 +36,7 @@ const Toolbar = ({
     canUndo,
     canRedo,
     onImportImage,
+    onCreateTable,
 }: ToolbarProps) => {
     const selection = useSelf((me) => me.presence.selection);
     const imageInput = useRef<HTMLInputElement>(null);
@@ -226,6 +229,7 @@ const Toolbar = ({
                     onClick={() => imageInput.current?.click()}
                     isDisabled={isImportingImage}
                 />
+                <ToolButton label="Table" icon={Table2} onClick={onCreateTable} />
                 <input
                     ref={imageInput}
                     aria-label="Choose image file"

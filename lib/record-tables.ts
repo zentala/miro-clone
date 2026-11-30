@@ -1,10 +1,11 @@
+import { RECORD_CHOICE_COLORS } from '../types/record-table';
 import type {
   RecordCellValue,
   RecordChoiceColumn,
   RecordColumn,
   RecordTable,
   RecordTableValidation,
-} from '@/types/record-table';
+} from '../types/record-table';
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -21,6 +22,12 @@ function isIsoCalendarDate(value: unknown): value is string {
     && date.getUTCDate() === day;
 }
 
+/** Optional chip style of a choice option: a palette colour name and a reserved icon name. */
+function isOptionStyle(option: Record<string, unknown>): boolean {
+  const colorOk = option.color === undefined || (RECORD_CHOICE_COLORS as readonly unknown[]).includes(option.color);
+  return colorOk && (option.icon === undefined || isId(option.icon));
+}
+
 function validateColumn(value: unknown, path: string, errors: string[]): value is RecordColumn {
   if (!isObject(value) || !isId(value.id) || !isId(value.name)) {
     errors.push(`${path} must have a non-empty id and name`);
@@ -35,13 +42,15 @@ function validateColumn(value: unknown, path: string, errors: string[]): value i
   value.options.forEach((option, index) => {
     if (!isObject(option) || !isId(option.id) || !isId(option.label)) {
       errors.push(`${path}.options[${index}] must have a non-empty id and label`);
+    } else if (!isOptionStyle(option)) {
+      errors.push(`${path}.options[${index}] has an unknown color or an empty icon`);
     } else if (optionIds.has(option.id)) {
       errors.push(`${path}.options has duplicate id ${option.id}`);
     } else {
       optionIds.add(option.id);
     }
   });
-  return value.options.every((option) => isObject(option) && isId(option.id) && isId(option.label))
+  return value.options.every((option) => isObject(option) && isId(option.id) && isId(option.label) && isOptionStyle(option))
     && optionIds.size === value.options.length;
 }
 
@@ -59,6 +68,7 @@ export function validateRecordTable(input: unknown): RecordTableValidation {
   if (!isObject(input) || !isId(input.id) || !Array.isArray(input.columns) || !Array.isArray(input.rows)) {
     return { valid: false, errors: ['table must have an id and ordered columns and rows'] };
   }
+  if (input.name !== undefined && !isId(input.name)) errors.push('name must be a non-empty string when present');
 
   const columns = input.columns.filter((column, index) => validateColumn(column, `columns[${index}]`, errors));
   const columnIds = new Set(columns.map((column) => column.id));
@@ -95,5 +105,5 @@ export function validateRecordTable(input: unknown): RecordTableValidation {
   });
 
   if (errors.length > 0) return { valid: false, errors };
-  return { valid: true, value: { id: input.id, columns, rows } };
+  return { valid: true, value: { id: input.id, ...(input.name === undefined ? {} : { name: input.name as string }), columns, rows } };
 }

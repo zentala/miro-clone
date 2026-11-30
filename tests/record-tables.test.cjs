@@ -9,7 +9,7 @@ const root = resolve(__dirname, '..');
 const source = readFileSync(join(root, 'lib/record-tables.ts'), 'utf8');
 const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText.replace("require(\"@/types/record-table\")", '{}');
+}).outputText.replace("require(\"../types/record-table\")", '{ RECORD_CHOICE_COLORS: ["gray", "red", "orange", "yellow", "green", "blue", "purple", "pink"] }');
 const loadedModule = { exports: {} };
 new Function('require', 'module', 'exports', compiled)(require, loadedModule, loadedModule.exports);
 const { validateRecordTable } = loadedModule.exports;
@@ -94,4 +94,17 @@ test('rejects non-finite numbers, invalid calendar dates, invalid choices, and m
   const missingCell = validTable();
   delete missingCell.rows[0].cells.title;
   assert.equal(validateRecordTable(missingCell).valid, false);
+});
+
+test('choice colours and icon-ready metadata validate and survive normalization', () => {
+  const table = validTable();
+  table.name = 'Roadmap';
+  table.columns[3].options[0].color = 'blue';
+  table.columns[3].options[0].icon = 'flag';
+  const result = validateRecordTable(table);
+  assert.equal(result.valid, true);
+  assert.equal(result.value.name, 'Roadmap');
+  assert.deepEqual(result.value.columns[3].options[0], { id: 'todo', label: 'To do', color: 'blue', icon: 'flag' });
+  table.columns[3].options[0].color = 'neon';
+  assert.equal(validateRecordTable(table).valid, false);
 });

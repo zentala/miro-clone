@@ -79,7 +79,7 @@ export const SelectionTools = memo(
             else setFrameNameDraft(activeFrameName ?? "");
         };
         const containsImage = useStorage((root) =>
-            selection.some(id => root.layers.get(id)?.type === LayerType.Image)
+            selection.some(id => root.layers.get(id)?.type === LayerType.Image || root.layers.get(id)?.type === LayerType.RecordTable)
         );
 
         const moveToFront = useMutation(
@@ -132,7 +132,7 @@ export const SelectionTools = memo(
                 }
                 selection.forEach((id) => {
                     const layer = liveLayers.get(id);
-                    if (layer?.get("type") !== LayerType.Image && layer?.get("type") !== LayerType.Frame) layer?.set("fill", fill);
+                    if (layer?.get("type") !== LayerType.Image && layer?.get("type") !== LayerType.Frame && layer?.get("type") !== LayerType.RecordTable) layer?.set("fill", fill);
                 });
             },
             [selection, setLastUsedColor]

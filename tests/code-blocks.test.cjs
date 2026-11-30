@@ -30,7 +30,7 @@ test('code blocks preserve source and settings through history, migration and re
         type: 3, x: 1, y: 2, width: 320, height: 180, fill: { r: 255, g: 255, b: 255 }, value: 'ordinary text',
     });
     assert.equal((await patchDocument(ordinaryTextDocument)).status, 200, 'Ordinary Text without code metadata remains valid');
-    assert.deepEqual((await readBoard()).document, ordinaryTextDocument);
+    assert.deepEqual((await readBoard()).document, { ...ordinaryTextDocument, schemaVersion: 7 });
     const validCodeRecord = {
         type: 3, x: 1, y: 2, width: 320, height: 180, fill: { r: 255, g: 255, b: 255 }, value: 'const x = 1;',
         codeBlock: true, fontSize: 14, showLineNumbers: true,
@@ -50,7 +50,7 @@ test('code blocks preserve source and settings through history, migration and re
     ];
     for (const [description, layer] of invalidCodeRecords) {
         assert.equal((await patchDocument(documentWithLayer(layer))).status, 400, `${description} is rejected`);
-        assert.deepEqual((await readBoard()).document, ordinaryTextDocument, `${description} leaves the saved board unchanged`);
+        assert.deepEqual((await readBoard()).document, { ...ordinaryTextDocument, schemaVersion: 7 }, `${description} leaves the saved board unchanged`);
     }
     for (const fontSize of [8, 48]) {
         assert.equal((await patchDocument(documentWithLayer({ ...validCodeRecord, fontSize }))).status, 200, `Font size ${fontSize} is accepted`);
@@ -206,7 +206,7 @@ test('code blocks preserve source and settings through history, migration and re
     });
     assert.equal(migrationResponse.status, 200);
     const migrated = await (await fetch(api)).json();
-    assert.equal(migrated.document.schemaVersion, 6);
+    assert.equal(migrated.document.schemaVersion, 7);
     assert.deepEqual(migrated.document.recordTables, []);
     assert.deepEqual(migrated.document.layers['legacy-code'], legacyCode.layers['legacy-code'], 'The v4-to-v6 migration preserves code metadata');
     t.diagnostic('Code block migration verified');

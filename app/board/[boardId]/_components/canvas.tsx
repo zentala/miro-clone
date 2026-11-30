@@ -36,6 +36,7 @@ import { pointerEventToCanvasPoint } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { isEffectivelyLocked, toggleObjectLocks } from "@/lib/object-locks";
 import { Lock, Unlock } from "lucide-react";
+import { useCreateTable } from "./record-table";
 
 const SELECTION_NET_THRESHOLD = 5;
 
@@ -62,6 +63,8 @@ export const Canvas = ({ boardId }: CanvasProps) => {
     const layerActions = useCanvasLayerActions(canvasState, setCanvasState, layerIds, camera);
     const { insertImage: insertImageLayer, ...contentActions } = useCanvasContentActions(canvasState, setCanvasState, lastUsedColor, store);
     const duplicateLayers = useCanvasDuplicate(setCanvasState);
+
+    const createTable = useCreateTable(svgRef, camera);
 
     const createFrame = useCallback(() => {
         if (layerIds.length >= MAX_LAYERS) {
@@ -300,6 +303,7 @@ export const Canvas = ({ boardId }: CanvasProps) => {
                 onResizeHandlePointerDown={layerActions.onResizeHandlePointerDown}
                 exportAsPng={exportAsPng}
                 onImportImage={importImage}
+                onCreateTable={createTable}
             />
             <Button aria-label="New frame" className="fixed right-4 top-20 z-30" variant="board" onClick={createFrame}>New frame</Button>
             <div data-canvas-overlay="rich-text-toolbar" className="pointer-events-none fixed inset-0 z-50" />

@@ -52,44 +52,44 @@ function row(databasePath, id) {
     try { return { ...db.prepare('SELECT * FROM boards WHERE id = ?').get(id) }; } finally { db.close(); }
 }
 const node = (type, extra = {}) => ({ type, x: 0, y: 0, width: 10, height: 10, fill, ...extra });
-const current = (layers, layerIds = Object.keys(layers)) => ({ schemaVersion: 6, layerIds, layers, recordTables: [] });
+const current = (layers, layerIds = Object.keys(layers)) => ({ schemaVersion: 7, layerIds, layers, recordTables: [] });
 
-test('pre-version documents open unchanged and save as v6 without losing IDs, order, title, geometry or content', () => {
+test('pre-version documents open unchanged and save as v7 without losing IDs, order, title, geometry or content', () => {
     const databasePath = join(owned, 'upgrade.sqlite');
     const storedText = JSON.stringify(legacyDocument());
     seed(databasePath, [['legacy', 'Legacy board', storedText]]);
     const { boards } = loadApp(databasePath);
     const opened = boards.getBoard('legacy');
     assert.equal(opened.title, 'Legacy board');
-    assert.deepEqual(opened.document, { schemaVersion: 6, ...legacyDocument(), recordTables: [] });
+    assert.deepEqual(opened.document, { schemaVersion: 7, ...legacyDocument(), recordTables: [] });
     assert.equal(row(databasePath, 'legacy').document, storedText, 'Opening must not rewrite the stored payload');
     boards.updateBoard('legacy', { document: opened.document });
     const saved = row(databasePath, 'legacy');
     assert.equal(saved.title, 'Legacy board');
-    assert.deepEqual(JSON.parse(saved.document), { schemaVersion: 6, ...legacyDocument(), recordTables: [] });
+    assert.deepEqual(JSON.parse(saved.document), { schemaVersion: 7, ...legacyDocument(), recordTables: [] });
     // An unversioned submission (for example from a client loaded before the upgrade) is upgraded, not refused.
-    assert.equal(boards.updateBoard('legacy', { document: legacyDocument() }).document.schemaVersion, 6);
-    assert.deepEqual(boards.createBoard('Fresh').document, { schemaVersion: 6, layerIds: [], layers: {}, recordTables: [] });
+    assert.equal(boards.updateBoard('legacy', { document: legacyDocument() }).document.schemaVersion, 7);
+    assert.deepEqual(boards.createBoard('Fresh').document, { schemaVersion: 7, layerIds: [], layers: {}, recordTables: [] });
 });
 
 test('future schema versions are refused without rewriting the stored payload', () => {
     const databasePath = join(owned, 'future.sqlite');
-    const futureText = '{"schemaVersion": 7, "layerIds": ["a"], "layers": {"a": {"type": 42, "shape": "unknown"}}}';
+    const futureText = '{"schemaVersion": 8, "layerIds": ["a"], "layers": {"a": {"type": 42, "shape": "unknown"}}}';
     seed(databasePath, [['future', 'Future board', futureText], ['ok', 'Readable', JSON.stringify(legacyDocument())]]);
     const { boards } = loadApp(databasePath);
     const before = row(databasePath, 'future');
     const refused = error => error instanceof boards.UnreadableBoardError && error.reason.code === 'unsupported-version' &&
-        /version 7 is newer than supported version 6/.test(error.message);
+        /version 8 is newer than supported version 7/.test(error.message);
     assert.throws(() => boards.getBoard('future'), refused);
     assert.throws(() => boards.updateBoard('future', { document: current({}) }), refused);
     assert.throws(() => boards.updateBoard('future', { title: 'Renamed' }), refused);
-    assert.throws(() => boards.updateBoard('ok', { document: { schemaVersion: 7, layerIds: [], layers: {}, recordTables: [] } }),
+    assert.throws(() => boards.updateBoard('ok', { document: { schemaVersion: 8, layerIds: [], layers: {}, recordTables: [] } }),
         error => error.code === 'unsupported-version');
     assert.deepEqual(row(databasePath, 'future'), before, 'Title, payload text and timestamp stay byte-identical');
     const listed = Object.fromEntries(boards.listBoards().map(entry => [entry.id, entry]));
     assert.equal(listed.future.document, null);
     assert.equal(listed.future.documentError.code, 'unsupported-version');
-    assert.equal(listed.ok.document.schemaVersion, 6);
+    assert.equal(listed.ok.document.schemaVersion, 7);
 });
 
 test('validation separates duplicate IDs, missing references, cycles and unsupported records from accepted schema', () => {
@@ -145,7 +145,7 @@ test('ordered record tables validate and round-trip through board JSON persisten
             { id: 'row-a', cells: { title: 'First', effort: 1.5, due: '2024-02-29', status: null } },
         ],
     };
-    const document = { schemaVersion: 6, layerIds: [], layers: {}, recordTables: [table] };
+    const document = { schemaVersion: 7, layerIds: [], layers: {}, recordTables: [table] };
     const board = boards.createBoard('Tables');
     const saved = boards.updateBoard(board.id, { document });
     assert.deepEqual(saved.document.recordTables, [table]);
@@ -161,16 +161,16 @@ test('ordered record tables validate and round-trip through board JSON persisten
     assert.deepEqual(boards.getBoard(board.id).document.recordTables, [table], 'Invalid saves leave stored tables untouched');
 });
 
-test('v1 through v5 documents upgrade to v6; image, product card, frame and record tables validate', () => {
+test('v1 through v5 documents upgrade to v7; image, product card, frame and record tables validate', () => {
     const { migrations, version } = loadApp(join(owned, 'images.sqlite'));
     const legacy = { schemaVersion: 2, layerIds: ['old'], layers: { old: node(0) } };
-    assert.deepEqual(migrations.upgradeDocument(legacy), { ...legacy, schemaVersion: 6, recordTables: [] });
+    assert.deepEqual(migrations.upgradeDocument(legacy), { ...legacy, schemaVersion: 7, recordTables: [] });
     const v3 = { schemaVersion: 3, layerIds: ['old'], layers: { old: node(0) } };
-    assert.deepEqual(migrations.upgradeDocument(v3), { ...v3, schemaVersion: 6, recordTables: [] });
+    assert.deepEqual(migrations.upgradeDocument(v3), { ...v3, schemaVersion: 7, recordTables: [] });
     const v4 = { schemaVersion: 4, layerIds: ['old'], layers: { old: node(0) } };
-    assert.deepEqual(migrations.upgradeDocument(v4), { ...v4, schemaVersion: 6, recordTables: [] });
+    assert.deepEqual(migrations.upgradeDocument(v4), { ...v4, schemaVersion: 7, recordTables: [] });
     const v5 = { schemaVersion: 5, layerIds: [], layers: {} };
-    assert.deepEqual(migrations.upgradeDocument(v5), { ...v5, schemaVersion: 6, recordTables: [] });
+    assert.deepEqual(migrations.upgradeDocument(v5), { ...v5, schemaVersion: 7, recordTables: [] });
     const unversioned = { layerIds: ['child', 'parent'], layers: {
         child: node(3, { parentId: 'parent', locked: true, x: 18, y: 29, value: 'legacy' }),
         parent: node(0, { x: 40, y: 50 }),
@@ -198,7 +198,7 @@ test('v1 through v5 documents upgrade to v6; image, product card, frame and reco
     assert.deepEqual(upgradedCycle.layers.b, { ...cycleBExpected, legacyParentId: cycleBParentId });
     assert.deepEqual(upgradedCycle.layerIds, cyclic.layerIds);
     const image = { type: 5, x: 12, y: 24, width: 160, height: 90, assetId: 'a'.repeat(64) };
-    const document = { schemaVersion: 6, layerIds: ['image'], layers: { image }, recordTables: [] };
+    const document = { schemaVersion: 7, layerIds: ['image'], layers: { image }, recordTables: [] };
     assert.deepEqual(migrations.upgradeDocument(document), document);
     for (const assetId of ['', '../unsafe', 'A'.repeat(64)]) {
         assert.throws(() => version.validateDocument({ ...document, layers: { image: { ...image, assetId } } }),
@@ -359,10 +359,21 @@ test('upgrade, app rollback and backup recovery on synthetic database copies', (
     assert.equal(row(backup, 'one').document, v2Text);
     const restored = loadApp(backup).boards;
     const expectedRestored = structuredClone(v2Document);
-    expectedRestored.schemaVersion = 6;
+    expectedRestored.schemaVersion = 7;
     expectedRestored.recordTables = [];
     delete expectedRestored.layers['text-4'].parentId;
     expectedRestored.layers['text-4'].legacyParentId = 'rect-1';
     assert.deepEqual(restored.getBoard('one').document, expectedRestored);
     assert.equal(restored.getBoard('two').title, 'Second');
+});
+
+test('v6 table data migrates intact and v7 table layers require their dataset', () => {
+    const { migrations, version } = loadApp(join(owned, 'table-v7.sqlite'));
+    const table = { id: 'table', columns: [{ id: 'name', name: 'Name', type: 'text' }], rows: [{ id: 'row', cells: { name: 'Synthetic' } }] };
+    const old = { schemaVersion: 6, layerIds: [], layers: {}, recordTables: [table] };
+    assert.deepEqual(migrations.upgradeDocument(old), { ...old, schemaVersion: 7 });
+    const layer = { type: 8, x: 10, y: 20, width: 200, height: 100, tableId: 'table' };
+    const linked = { schemaVersion: 7, layerIds: ['layer'], layers: { layer }, recordTables: [table] };
+    assert.deepEqual(version.validateDocument(linked), linked);
+    assert.throws(() => version.validateDocument({ ...linked, recordTables: [] }), error => error.code === 'missing-reference');
 });
