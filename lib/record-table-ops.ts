@@ -105,14 +105,6 @@ function convertCell(value: RecordCellValue, from: RecordColumn, to: RecordColum
   return null;
 }
 
-/** Count the filled cells that a change to `type` would clear, so the menu can say it first. */
-export function countLostValues(table: RecordTable, columnId: string, type: RecordColumnType): number {
-  const column = table.columns.find((item) => item.id === columnId);
-  if (!column || column.type === type) return 0;
-  return table.rows.filter((row) => row.cells[columnId] !== null
-    && convertCell(row.cells[columnId], column, type) === null).length;
-}
-
 /** Change a column's field type; values that fit the new type are kept, the rest are cleared. */
 export function setColumnType(table: RecordTable, columnId: string, type: RecordColumnType, newId: IdSource) {
   const index = table.columns.findIndex((item) => item.id === columnId);
