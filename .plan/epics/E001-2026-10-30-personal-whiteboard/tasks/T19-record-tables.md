@@ -79,6 +79,23 @@ Current state: pending; completion No; no executor dispatched and no verificatio
 evidence collected for this task. Points estimate scope, not a numeric time/token limit.
 For real data, access or production, preserve separate existing approval/backup boundaries.
 
+## PO disposition (2026-11-30)
+
+- Delivered on `main` (non-UI slice): typed record-table model, SQLite persistence,
+  validation, history and schema v6 (commits 6d2c401..7ca0ca0, full `just check`
+  exit 0 at 7ca0ca0). T19 as a whole stays pending; completion No.
+- Visible UI is gated by an operator-accepted mockup in the real app (PO skill;
+  DECIDE.md item 2026-11-29). DM dispatched an embedded-UI author before that gate;
+  its uncommitted candidate in `.plan/worktrees/e001-t19-embedded-ui-20261130`
+  is HELD: not accepted, not integrated, no further source work on it. Its full
+  `just check` exit 1 (W2 active requests) and isolated W2 exit 1 (5,377 ms vs
+  4,000 ms) remain recorded failures.
+- Mockup commissioned to the persistent UX designer `ux-miro` (Claude Fable,
+  w5P): [brief](../../../po/BRIEF-2026-11-30-t19-mockup.md). After the operator's
+  explicit acceptance, PO records the exact words, mockup link and accepted scope
+  here, then hands the UI delivery to DM (the held candidate may be reused only
+  where it matches the accepted mockup).
+
 Delivery: actual changed paths, exact check results and failures, user-visible result,
 limitations and independent review evidence. Attach accepted commits/evidence only after
 verified integration. No unsupported PASS or automatic deployment claim.

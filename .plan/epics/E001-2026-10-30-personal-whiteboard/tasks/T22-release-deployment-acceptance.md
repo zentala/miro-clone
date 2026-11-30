@@ -2,7 +2,7 @@
 formatVersion: 1
 id: "E001-T22"
 title: "Coordinate release and independently accept intended HTTPS service"
-status: "pending"
+status: "superseded"
 priority: "high"
 type: "docs"
 dependencies: ["E001-T21"]
@@ -74,9 +74,34 @@ A documentation diff check does not certify production delivery.
 
 T21 acceptance plus actual infrastructure-owner uptake, backup and reachable HTTPS evidence are required. Observed 2026-11-25: the internal HTTPS service refused connections on port 443 (curl exit 7); an earlier October receipt is not current reachability. The infrastructure owner inspects the actual route/runtime; no TLS bypass and no arbitrary destination or access expansion; ordinary canonical registration or route repair for this service goes through its current (2026-11-25) domain/infrastructure owner, not an assumed October machine. If unavailable, report the true missing input; do not invent a second queue or mark completed.
 
-Current state: pending; completion No; no executor dispatched and no verification
-evidence collected for this task. Points estimate scope, not a numeric time/token limit.
+Current state: superseded by zntl-local-servers E051-T3; completion No (superseded,
+not independently executed). Points estimate scope, not a numeric time/token limit.
 For real data, access or production, preserve separate existing approval/backup boundaries.
+
+## Operator route update (2026-11-30)
+
+`po-zntl-local-servers` relayed the operator's E001-T22 answer: “zmiana; uzyj
+miro.mitx.lan co mozesz wystawic z teg kompa, zmieamy url aplikacji na lokalny”.
+No router entry is requested. The infrastructure owner has E051 T2 to add
+`miro.mitx.lan` and redirect `miro.internal`; after T2 is live, its PO will send
+E051 T3 for this repository to change the app URL to `https://miro.mitx.lan`.
+That T3 replaces E001-T22. Keep this task pending and do not change DNS, app
+configuration, or deployment before the T3 handoff arrives.
+
+## Supersession disposition (2026-11-30)
+
+The zntl-local-servers PO confirms E051-T3 and 022-T3 are done. E051-T3
+supersedes this task: the app source is deployed at `https://miro.mitx.lan`,
+the live browser save and persistence check passed, and
+`https://miro.internal/<path>` redirects to the new host. The PO reports the
+infrastructure gitlink commit `d5d9dce2` is on `origin/master`, its full gate
+exited 0, and independent review passed. The miro-clone browser/runtime receipt
+and screenshots are in
+`miro-clone/.plan/pm/reports/e051-t3-runtime-acceptance.md`.
+
+E001-T22 itself was not executed as a separate task; retain completion `No`
+and do not dispatch it. This disposition supersedes the earlier route-update
+instruction to keep T22 pending until the T3 handoff.
 
 Delivery: actual changed paths, exact check results and failures, user-visible result,
 limitations and independent review evidence. Attach accepted commits/evidence only after

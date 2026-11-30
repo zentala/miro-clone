@@ -11,7 +11,8 @@ budgets. Execution is approved by the owner on 2026-11-08 and delivered by the
 sole PO/DM pair through Herdr; see [Execution route](#execution-route).
 
 Task records hold status and evidence. Real Miro account access and retiring
-the paid subscription remain owner decisions; deployment follows T21/T22.
+the paid subscription remain owner decisions. E001-T22 was superseded by the
+accepted E051-T3 deployment and HTTPS acceptance in zntl-local-servers.
 
 ## Problem and current state
 
@@ -123,7 +124,7 @@ map, not a parallel queue or permission to start a phase concurrently.
 | 5 | Progressive loading, locks, code and cards: [E001-T06](tasks/T06-progressive-images.md), [E001-T09](tasks/T09-shared-locks.md), [E001-T11](tasks/T11-code-blocks.md), [E001-T12](tasks/T12-website-product-cards.md) | 32 | No |
 | 6 | Extraction contract and delivered consumer: [E001-T13](tasks/T13-extraction-contract-handoff.md), [E001-T14](tasks/T14-extraction-consumer.md) | 13 | No |
 | 7 | Idempotent import and independent rehearsal: [E001-T17](tasks/T17-idempotent-importer.md), [E001-T21](tasks/T21-acceptance-migration-rehearsal.md) | 13 | No |
-| 8 | Release and intended HTTPS acceptance: [E001-T22](tasks/T22-release-deployment-acceptance.md) | 5 | No |
+| 8 | Release and intended HTTPS acceptance: [E001-T22](tasks/T22-release-deployment-acceptance.md) | 5 | Superseded by zntl-local-servers E051-T3 |
 
 Within phase 5, T09 precedes T11; phase 6 runs T13 before T14; phase 7 runs T17
 before T21. Each task records all hard edges. Phases are dependency groupings,
@@ -153,13 +154,14 @@ No numeric time/token allowance or budget_minutes field is invented.
   backup dependencies deliver a new board from supported records, with retained
   unsupported source records and a reviewed loss report. Table/code/rich-text
   models do not block this milestone. It is not a full-fidelity claim.
-- Full replacement: T21 integrates all required directions and T22 accepts the
-  intended HTTPS/replacement outcome under the owner's 2026-11-25 delivery decision.
+- Full replacement: T21 integrates all required directions; zntl-local-servers
+  E051-T3 supplies the accepted intended-HTTPS delivery evidence.
 
 Independently reviewed partial deliveries may use the existing infrastructure
 owner, without waiting for unrelated phase siblings. The owner's 2026-11-25
-decision authorizes internal deployment, partial or full. T22 remains the final full
-product delivery/URL acceptance task, not a barrier to every earlier useful slice.
+decision authorizes internal deployment, partial or full. E051-T3 now records
+the accepted URL/deployment outcome; E001-T22 is superseded and is not a pending
+delivery task.
 
 ## Test strategy
 
@@ -177,7 +179,7 @@ these are not files created now. No new framework or self-mirroring test factory
 | New-URL capture | No actual extraction interface | T13 contract + T14 external receipt |
 | Export/normalize/import/restore | No migration/restore scripts | T15-T18 roundtrip/loss tests |
 | Integrated/performance | Prior check is baseline only | T21 independent measured rehearsal |
-| Intended HTTPS/replacement | Source/image checks are not deployment | T22 infrastructure-owned receipt |
+| Intended HTTPS/replacement | Source/image checks are not deployment | Accepted zntl-local-servers E051-T3 receipt; E001-T22 superseded |
 
 Preserve initial static exit 2, initial create 403/exit 1, later Host-based
 six-step pass, intentional diagnostic failure (exit 1, 16.109 seconds), and
@@ -205,7 +207,8 @@ authorized" above for app-repository work.
   to schema/store/canvas/lockfile/test gate/shared docs stay serialized.
 - Still outside this approval (see private DECIDE.md): reading a real Miro
   account/board, retiring the paid Miro subscription. Deployment to the
-  internal service (T22) follows the standing PO mandate after T21 acceptance.
+  internal service follows the standing PO mandate after T21 acceptance;
+  E001-T22 was superseded by E051-T3 for the delivered URL/runtime outcome.
 
 ### Resume and full delivery (2026-11-25)
 
@@ -223,10 +226,10 @@ expenditure or subscription cancellation, and it releases no unrelated HOLD.
   then every remaining task as its dependencies close.
 - Runtime at resume: the internal HTTPS service did not answer (connection
   to port 443 failed, 2026-11-25). An earlier October receipt is not current
-  reachability. The infrastructure owner inspects the actual route and runtime
-  within T22; no TLS bypass and no arbitrary destination or access expansion. Ordinary
-  canonical registration or route repair for this service goes through its
-  current domain/infrastructure owner.
+  reachability. The infrastructure owner later inspected and delivered the
+  route/runtime through E051-T3, which superseded E001-T22. No TLS bypass or
+  arbitrary destination/access expansion was used. Canonical registration and
+  route repair remain with the current domain/infrastructure owner.
 
 ## PO decisions on open defaults (2026-11-08)
 
@@ -344,8 +347,9 @@ points, real tests and gating. Each record holds its own status and evidence. [H
 The 166 points estimate only scoped app-repository tasks. Separately owned
 extension and infrastructure implementation is unestimated external work,
 not zero and not included in that total. T13 discovers/obtains the relevant
-external-owner scope and estimate; T22 coordinates separately scoped
-infrastructure delivery. No extra task or runtime gate is introduced here.
+external-owner scope and estimate; zntl-local-servers E051-T3 supplied the
+accepted infrastructure delivery receipt. E001-T22 is superseded. No extra task
+or runtime gate is introduced here.
 
 No real Miro source, extraction implementation, runtime admission, production
 activation or intended HTTPS evidence was accessed during planning. Synthetic
