@@ -4,6 +4,7 @@
  */
 import type {
   RecordCellValue,
+  RecordChoiceOption,
   RecordColumn,
   RecordRow,
   RecordTable,
@@ -116,15 +117,15 @@ export function setColumnType(table: RecordTable, columnId: string, type: Record
   table.rows.forEach((row) => { row.cells[columnId] = convertCell(row.cells[columnId], column, type); });
   const base = { id: column.id, name: column.name };
   table.columns[index] = type === 'single-choice'
-    ? { ...base, type, options: [{ id: newId(), label: 'Option 1' }] }
+    ? { ...base, type, options: [{ id: newId(), label: 'Option 1', color: 'gray' }] }
     : { ...base, type };
 }
 
 /** Replace a choice column's options; cells that pointed at a removed option are cleared. */
-export function setChoiceOptions(table: RecordTable, columnId: string, options: Array<{ id: string; label: string }>) {
+export function setChoiceOptions(table: RecordTable, columnId: string, options: RecordChoiceOption[]) {
   const column = table.columns.find((item) => item.id === columnId);
   if (!column || column.type !== 'single-choice') return;
-  column.options = options.filter((option) => option.label.trim()).map((option) => ({ id: option.id, label: option.label.trim() }));
+  column.options = options.filter((option) => option.label.trim()).map((option) => ({ ...option, label: option.label.trim() }));
   const ids = new Set(column.options.map((option) => option.id));
   table.rows.forEach((row) => {
     const value = row.cells[columnId];

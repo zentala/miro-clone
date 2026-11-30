@@ -1,3 +1,4 @@
+import { RECORD_CHOICE_COLORS } from '@/types/record-table';
 import type {
   RecordCellValue,
   RecordChoiceColumn,
@@ -21,6 +22,12 @@ function isIsoCalendarDate(value: unknown): value is string {
     && date.getUTCDate() === day;
 }
 
+/** Optional chip style of a choice option: a palette colour name and a reserved icon name. */
+function isOptionStyle(option: Record<string, unknown>): boolean {
+  const colorOk = option.color === undefined || (RECORD_CHOICE_COLORS as readonly unknown[]).includes(option.color);
+  return colorOk && (option.icon === undefined || isId(option.icon));
+}
+
 function validateColumn(value: unknown, path: string, errors: string[]): value is RecordColumn {
   if (!isObject(value) || !isId(value.id) || !isId(value.name)) {
     errors.push(`${path} must have a non-empty id and name`);
@@ -35,13 +42,15 @@ function validateColumn(value: unknown, path: string, errors: string[]): value i
   value.options.forEach((option, index) => {
     if (!isObject(option) || !isId(option.id) || !isId(option.label)) {
       errors.push(`${path}.options[${index}] must have a non-empty id and label`);
+    } else if (!isOptionStyle(option)) {
+      errors.push(`${path}.options[${index}] has an unknown color or an empty icon`);
     } else if (optionIds.has(option.id)) {
       errors.push(`${path}.options has duplicate id ${option.id}`);
     } else {
       optionIds.add(option.id);
     }
   });
-  return value.options.every((option) => isObject(option) && isId(option.id) && isId(option.label))
+  return value.options.every((option) => isObject(option) && isId(option.id) && isId(option.label) && isOptionStyle(option))
     && optionIds.size === value.options.length;
 }
 

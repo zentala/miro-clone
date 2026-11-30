@@ -16,7 +16,7 @@ const STARTER_ROWS = 3;
 export function starterTable(): RecordTable {
     const columns: RecordTable["columns"] = [
         { id: nanoid(), name: "Name", type: "text" },
-        { id: nanoid(), name: "Status", type: "single-choice", options: ["To do", "In progress", "Done"].map(label => ({ id: nanoid(), label })) },
+        { id: nanoid(), name: "Status", type: "single-choice", options: ([["To do", "gray"], ["In progress", "blue"], ["Done", "green"]] as const).map(([label, color]) => ({ id: nanoid(), label, color })) },
         { id: nanoid(), name: "Date", type: "date" },
     ];
     const rows = Array.from({ length: STARTER_ROWS }, () => ({ id: nanoid(), cells: Object.fromEntries(columns.map(column => [column.id, null])) }));

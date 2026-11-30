@@ -53,7 +53,7 @@ function HeaderCell({ column, index, props }: { column: RecordColumn; index: num
             </button>
         </PopoverTrigger>
         <TablePopoverContent themeClass={props.themeClass} align="start" className="w-72 p-3">
-            <ColumnMenu column={column} index={index} columnCount={props.table.columns.length} actions={props.actions}
+            <ColumnMenu column={column} index={index} columnCount={props.table.columns.length} actions={props.actions} themeClass={props.themeClass}
                 onClose={() => props.onMenuColumnChange(null)} />
         </TablePopoverContent>
     </Popover>;

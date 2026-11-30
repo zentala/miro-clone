@@ -6,6 +6,8 @@ import { ArrowLeft, ArrowRight, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { RecordChoiceColumn, RecordColumn } from "@/types/record-table";
+import { ChoiceColorPicker } from "./choice-color-picker";
+import { nextChoiceColor } from "./choice-colors";
 import { FIELD_TYPES } from "./field-types";
 import type { TableActions } from "./use-table-actions";
 
@@ -14,14 +16,17 @@ type ColumnMenuProps = {
     index: number;
     columnCount: number;
     actions: TableActions;
+    themeClass: string;
     onClose: () => void;
 };
 
-function ChoiceOptions({ column, actions }: { column: RecordChoiceColumn; actions: TableActions }) {
+function ChoiceOptions({ column, actions, themeClass }: { column: RecordChoiceColumn; actions: TableActions; themeClass: string }) {
     const save = (options: RecordChoiceColumn["options"]) => actions.setChoiceOptions(column.id, options);
     return <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 text-xs font-medium text-muted-foreground">Options</legend>
         {column.options.map((option, index) => <div key={option.id} className="flex gap-1">
+            <ChoiceColorPicker option={option} themeClass={themeClass}
+                onChange={color => save(column.options.map(item => item.id === option.id ? { ...item, color } : item))} />
             <Input aria-label={`Option ${index + 1}`} defaultValue={option.label} className="h-10"
                 onBlur={event => {
                     const label = event.target.value.trim();
@@ -33,14 +38,14 @@ function ChoiceOptions({ column, actions }: { column: RecordChoiceColumn; action
                 disabled={column.options.length <= 1} onClick={() => save(column.options.filter(item => item.id !== option.id))}><X className="h-4 w-4" /></Button>
         </div>)}
         <Button type="button" variant="board" className="justify-start gap-2 px-2"
-            onClick={() => save([...column.options, { id: nanoid(), label: `Option ${column.options.length + 1}` }])}>
+            onClick={() => save([...column.options, { id: nanoid(), label: `Option ${column.options.length + 1}`, color: nextChoiceColor(column.options.length) }])}>
             <Plus className="h-4 w-4" />Add option
         </Button>
     </fieldset>;
 }
 
 /** Settings of one column: name, field type, choice options, position and removal. */
-export function ColumnMenu({ column, index, columnCount, actions, onClose }: ColumnMenuProps) {
+export function ColumnMenu({ column, index, columnCount, actions, themeClass, onClose }: ColumnMenuProps) {
     const [name, setName] = useState(column.name);
     useEffect(() => setName(column.name), [column.name]);
     return <div className="flex flex-col gap-3 text-sm">
@@ -59,7 +64,7 @@ export function ColumnMenu({ column, index, columnCount, actions, onClose }: Col
             </div>
             <p className="mt-1 text-xs text-muted-foreground">Values that do not fit a new type are cleared. Undo brings them back.</p>
         </fieldset>
-        {column.type === "single-choice" && <ChoiceOptions column={column} actions={actions} />}
+        {column.type === "single-choice" && <ChoiceOptions column={column} actions={actions} themeClass={themeClass} />}
         <div className="flex items-center gap-1 border-t pt-2">
             <Button type="button" variant="board" size="icon" aria-label="Move column left" disabled={index === 0}
                 onClick={() => actions.moveColumn(column.id, -1)}><ArrowLeft className="h-4 w-4" /></Button>

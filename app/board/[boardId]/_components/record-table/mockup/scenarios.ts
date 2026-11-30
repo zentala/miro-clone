@@ -6,7 +6,7 @@ import { nanoid } from "nanoid";
 import { toggleObjectLocks } from "@/lib/object-locks";
 import { LocalObject, type BoardStore } from "@/store/use-board-store";
 import { LayerType, type Layer } from "@/types/canvas";
-import type { RecordCellValue, RecordColumn, RecordTable } from "@/types/record-table";
+import type { RecordCellValue, RecordChoiceColor, RecordColumn, RecordTable } from "@/types/record-table";
 import { fittedTableSize, ROW_HEIGHT, type TableDensity } from "../geometry";
 import { starterTable } from "../use-create-table";
 
@@ -19,11 +19,11 @@ export const SCENARIOS: Array<{ id: ScenarioId; label: string; hint: string }> =
 ];
 
 const ORIGIN = { x: 150, y: 170 };
-const choice = (name: string, labels: string[]): RecordColumn => ({ id: nanoid(), name, type: "single-choice", options: labels.map(label => ({ id: nanoid(), label })) });
+const choice = (name: string, options: Array<[string, RecordChoiceColor]>): RecordColumn => ({ id: nanoid(), name, type: "single-choice", options: options.map(([label, color]) => ({ id: nanoid(), label, color })) });
 
 function planTable(): RecordTable {
-    const status = choice("Status", ["To do", "In progress", "Done"]);
-    const owner = choice("Owner", ["Me", "Later", "Someone else"]);
+    const status = choice("Status", [["To do", "gray"], ["In progress", "blue"], ["Done", "green"]]);
+    const owner = choice("Owner", [["Me", "purple"], ["Later", "yellow"], ["Someone else", "orange"]]);
     const columns: RecordColumn[] = [
         { id: nanoid(), name: "Task", type: "text" }, status, owner,
         { id: nanoid(), name: "Start", type: "date" },

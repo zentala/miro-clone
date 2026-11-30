@@ -6,9 +6,22 @@ export type RecordColumnBase = {
 export type RecordTextColumn = RecordColumnBase & { type: 'text' };
 export type RecordNumberColumn = RecordColumnBase & { type: 'number' };
 export type RecordDateColumn = RecordColumnBase & { type: 'date' };
+/** Named chip colours of a single-choice option; the UI maps each name to light and dark tokens. */
+export const RECORD_CHOICE_COLORS = ['gray', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink'] as const;
+export type RecordChoiceColor = (typeof RECORD_CHOICE_COLORS)[number];
+
+export type RecordChoiceOption = {
+  id: string;
+  label: string;
+  /** Chip colour; absent means the neutral chip. */
+  color?: RecordChoiceColor;
+  /** Reserved for a later icon name shown in the chip's leading slot; nothing sets it yet. */
+  icon?: string;
+};
+
 export type RecordChoiceColumn = RecordColumnBase & {
   type: 'single-choice';
-  options: Array<{ id: string; label: string }>;
+  options: RecordChoiceOption[];
 };
 
 export type RecordColumn =

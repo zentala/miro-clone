@@ -5,7 +5,7 @@ import { nanoid } from "nanoid";
 import { useLocalBoard } from "@/hooks/use-local-board";
 import { isEffectivelyLocked } from "@/lib/object-locks";
 import * as ops from "@/lib/record-table-ops";
-import type { RecordCellValue, RecordTable } from "@/types/record-table";
+import type { RecordCellValue, RecordChoiceOption, RecordTable } from "@/types/record-table";
 import { COLUMN_WIDTH, MIN_TABLE_SIZE } from "./geometry";
 
 export type TableActions = ReturnType<typeof useTableActions>;
@@ -45,7 +45,7 @@ export function useTableActions(layerId: string, tableId: string, rowHeight: num
             moveColumn: (columnId: string, offset: -1 | 1) => edit(table => ops.moveColumn(table, columnId, offset)),
             renameColumn: (columnId: string, name: string) => edit(table => ops.renameColumn(table, columnId, name)),
             setColumnType: (columnId: string, type: ops.RecordColumnType) => edit(table => ops.setColumnType(table, columnId, type, nanoid)),
-            setChoiceOptions: (columnId: string, options: Array<{ id: string; label: string }>) => edit(table => ops.setChoiceOptions(table, columnId, options)),
+            setChoiceOptions: (columnId: string, options: RecordChoiceOption[]) => edit(table => ops.setChoiceOptions(table, columnId, options)),
         };
     }, [store, layerId, tableId, rowHeight]);
 }

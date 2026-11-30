@@ -19,7 +19,7 @@ export function ChoiceEditor({ column, value, themeClass, onCommit, onCancel }: 
     return <Popover open onOpenChange={open => { if (!open) onCancel(); }}>
         <PopoverAnchor asChild>
             <div className="flex h-full w-full items-center px-2 ring-2 ring-inset ring-blue-500">
-                <ChoicePill label={column.options.find(option => option.id === value)?.label} />
+                <ChoicePill option={column.options.find(option => option.id === value)} />
             </div>
         </PopoverAnchor>
         <TablePopoverContent themeClass={themeClass} align="start" className="w-52 p-1">
@@ -27,7 +27,7 @@ export function ChoiceEditor({ column, value, themeClass, onCommit, onCancel }: 
                 {column.options.map(option => <button key={option.id} type="button" role="option" aria-selected={option.id === value}
                     className="flex h-9 items-center justify-between gap-2 rounded px-2 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                     onClick={() => onCommit(option.id)}>
-                    <ChoicePill label={option.label} />
+                    <ChoicePill option={option} />
                     {option.id === value && <Check className="h-4 w-4" aria-hidden="true" />}
                 </button>)}
                 <button type="button" className="mt-1 flex h-9 items-center rounded border-t px-2 text-left text-sm text-muted-foreground hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
