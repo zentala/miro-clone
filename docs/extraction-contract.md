@@ -56,8 +56,10 @@ keep source, variant, and canonical product URLs distinct. Do not replace the
 exact source or variant URL with the scraper's canonical URL. This handoff is
 not implemented here.
 
-E103's accepted origin is `https://miro.internal`; the board configuration
-provides the extension ID. No extension-store write is part of extraction.
+E103 v1's accepted extension origin is `https://miro.internal`, separate from
+the app's canonical URL `https://miro.mitx.lan`. Acceptance of the canonical
+URL by the extension is not established. The board configuration provides the
+extension ID. No extension-store write is part of extraction.
 Unsupported hosts and detected challenges remain explicit unsupported or
 failure outcomes. Do not bypass login, CAPTCHA, origin, or access controls.
 This draft makes no claim about transport, access, session behavior, or

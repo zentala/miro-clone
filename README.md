@@ -46,6 +46,10 @@ The standard Next.js commands remain `npm run dev`, `npm run build`, and
 `npm start`. Run the application only in a trusted local environment: it has
 no authentication or multi-user access boundary.
 
+The canonical application URL is `https://miro.mitx.lan`. The browser uses
+relative API paths on the current origin; mutating requests are checked against
+the incoming request protocol and Host.
+
 ## Container
 
 The `Dockerfile` builds the app and runs the traced Next.js standalone server

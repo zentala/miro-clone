@@ -11,6 +11,7 @@ const sourceSerif = localFont({ src: "../public/fonts/source-serif-4-latin.woff2
 const jetbrains = localFont({ src: "../public/fonts/jetbrains-mono-latin.woff2", variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
+    metadataBase: new URL("https://miro.mitx.lan"),
     title: "Miro Clone",
 };
 
