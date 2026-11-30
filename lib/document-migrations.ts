@@ -30,6 +30,8 @@ const UPGRADES: Record<number, (document: RawDocument) => RawDocument> = {
     }),
     // v5 -> v6: record tables are an ordered document-level collection, separate from canvas layers.
     5: document => ({ ...document, schemaVersion: 6, recordTables: [] }),
+    // v6 tables remain unlinked; no canvas position is invented.
+    6: document => ({ ...document, schemaVersion: 7 }),
 };
 
 /** Unversioned documents are version 1; any other value must be a positive integer. */

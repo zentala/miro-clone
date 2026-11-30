@@ -1,0 +1,19 @@
+# Designer mockup of miro-clone (branch mockup/ux-designer). Never merged, never deployed.
+# Data: a throwaway SQLite file with synthetic boards; never data/miro.sqlite or the live miro.mitx.lan data.
+version: 1
+name: miro-mockup
+nodeAutoInstall: false
+services:
+  - name: web
+    description: Production build of the mockup branch with prototype tools enabled
+    cwd: .
+    cmd: [node, node_modules/next/dist/bin/next, start, -H, 192.168.1.2, -p, "3019"]
+    env:
+      NEXT_PUBLIC_MIRO_MOCKUP: "1"
+      MIRO_SQLITE_PATH: /tmp/miro-mockup-ux-designer/miro.sqlite
+    port: 3019
+    boot: false
+    autorestart: true
+    health: { type: http, port: 3019, url: "http://192.168.1.2:3019/", timeoutMs: 2000 }
+    domain: mockup.miro.mitx.lan
+    domainDescription: "Miro Clone: designer mockup (synthetic data)"

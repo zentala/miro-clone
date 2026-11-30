@@ -42,6 +42,7 @@ interface BoardSurfaceProps {
     onResizeHandlePointerDown: (corner: Side, bounds: XYWH) => void;
     exportAsPng: () => void;
     onImportImage: (file: File) => Promise<void>;
+    onCreateTable: () => void;
 }
 
 export function BoardSurface({
@@ -71,11 +72,12 @@ export function BoardSurface({
     onResizeHandlePointerDown,
     exportAsPng,
     onImportImage,
+    onCreateTable,
 }: BoardSurfaceProps) {
     return (
         <main className="h-full w-full relative bg-neutral-100 touch-none" style={gridBackground(camera)}>
             <Info boardId={boardId} exportAsPng={exportAsPng} />
-            <Toolbar canvasState={canvasState} setCanvasState={setCanvasState} canUndo={canUndo} canRedo={canRedo} undo={undo} redo={redo} onImportImage={onImportImage} />
+            <Toolbar canvasState={canvasState} setCanvasState={setCanvasState} canUndo={canUndo} canRedo={canRedo} undo={undo} redo={redo} onImportImage={onImportImage} onCreateTable={onCreateTable} />
             <div className="absolute bottom-2 right-2 flex items-center gap-2">
                 {!isDefaultCamera(camera) && <ResetCamera resetCamera={resetCamera} />}
                 <ZoomControls zoom={camera.zoom} onZoomIn={zoomIn} onZoomOut={zoomOut} onResetZoom={resetZoom} />

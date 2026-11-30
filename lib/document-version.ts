@@ -9,7 +9,7 @@ import { isHttpSourceUrl } from "../types/extraction";
 import { validateRecordTable } from "./record-tables";
 
 /** Schema this application writes. Adding a layer type or field bumps it and adds an upgrade step. */
-export const CURRENT_SCHEMA_VERSION = 6;
+export const CURRENT_SCHEMA_VERSION = 7;
 /** Documents saved before explicit versioning have no schemaVersion field. */
 export const LEGACY_SCHEMA_VERSION = 1;
 /**
@@ -19,7 +19,7 @@ export const LEGACY_SCHEMA_VERSION = 1;
 export const MAX_LAYERS = 5000;
 const MAX_PATH_POINTS = 100000;
 const SUPPORTED_LAYER_TYPES = new Set<number>([
-    LayerType.Rectangle, LayerType.Ellipse, LayerType.Path, LayerType.Text, LayerType.Note, LayerType.Image, LayerType.ProductCard, LayerType.Frame,
+    LayerType.Rectangle, LayerType.Ellipse, LayerType.Path, LayerType.Text, LayerType.Note, LayerType.Image, LayerType.ProductCard, LayerType.Frame, LayerType.RecordTable,
 ]);
 
 export type DocumentErrorCode =
@@ -66,6 +66,8 @@ function validateLayer(id: string, value: unknown) {
         fail("unsupported-record", `Layer ${id} has unsupported type ${value.type}`);
     }
     const layer = value as Layer;
+    const validTable = layer.type === LayerType.RecordTable && typeof layer.tableId === "string" && layer.tableId.trim().length > 0 &&
+        !Object.hasOwn(value, "fill") && !Object.hasOwn(value, "value");
     const validFrame = layer.type === LayerType.Frame && typeof (layer as Extract<Layer, { type: LayerType.Frame }>).name === "string" &&
         (layer as Extract<Layer, { type: LayerType.Frame }>).name.trim().length > 0 &&
         !Object.hasOwn(value, "fill") && !Object.hasOwn(value, "value") && !Object.hasOwn(value, "points") && !Object.hasOwn(value, "assetId");
@@ -89,12 +91,12 @@ function validateLayer(id: string, value: unknown) {
         typeof value.showLineNumbers !== "boolean")) {
         fail("invalid-schema", `Layer ${id} has invalid code block metadata`);
     }
-    const validNonImage = layer.type !== LayerType.Image && layer.type !== LayerType.ProductCard && layer.type !== LayerType.Frame && isColor(layer.fill) &&
+    const validNonImage = layer.type !== LayerType.Image && layer.type !== LayerType.ProductCard && layer.type !== LayerType.Frame && layer.type !== LayerType.RecordTable && isColor(layer.fill) &&
         (layer.value === undefined || typeof layer.value === "string");
     if (![layer.x, layer.y, layer.width, layer.height].every(Number.isFinite) ||
         layer.width < 0 || layer.height < 0 ||
         ((layer.type === LayerType.Image || layer.type === LayerType.ProductCard) && (layer.width === 0 || layer.height === 0)) ||
-        !(validImage || validProductCard || validFrame || validNonImage)) {
+        !(validImage || validProductCard || validFrame || validTable || validNonImage)) {
         fail("invalid-schema", `Layer ${id} has invalid geometry, fill or content`);
     }
     if (layer.type === LayerType.Path && !isStroke(layer.points)) fail("invalid-schema", `Layer ${id} has an invalid stroke`);
@@ -138,6 +140,11 @@ export function validateDocument(value: unknown): BoardDocument {
         if (!result.valid) fail("invalid-schema", `Record table ${index} is invalid: ${result.errors.join("; ")}`);
         if (tableIds.has(result.value.id)) fail("duplicate-id", `Record table ${result.value.id} appears more than once`);
         tableIds.add(result.value.id);
+    }
+    for (const id of layerIds) {
+        const layer = layers[id] as Layer;
+        if (layer.type === LayerType.RecordTable && !tableIds.has(layer.tableId))
+            fail("missing-reference", `Layer ${id} references missing record table ${layer.tableId}`);
     }
     const document = value as BoardDocument;
     assertRelations(document);

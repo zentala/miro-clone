@@ -33,6 +33,7 @@ export enum LayerType {
     Image,
     ProductCard,
     Frame,
+    RecordTable,
 }
 
 export type RectangleLayer = ObjectRelations & {
@@ -146,6 +147,14 @@ export type FrameLayer = ObjectRelations & {
     value?: string;
 };
 
+export type RecordTableLayer = ObjectRelations & {
+    type: LayerType.RecordTable;
+    x: number; y: number; width: number; height: number;
+    tableId: string;
+    fill?: Color;
+    value?: string;
+};
+
 export type Point = {
     x: number;
     y: number;
@@ -218,4 +227,5 @@ export type Layer =
     | NoteLayer
     | ImageLayer
     | ProductCardLayer
-    | FrameLayer;
+    | FrameLayer
+    | RecordTableLayer;

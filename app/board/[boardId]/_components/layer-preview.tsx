@@ -13,6 +13,7 @@ import { Image } from "./image";
 import { ProductCard } from "./product-card";
 import { Frame } from "./frame";
 import { Code } from "./code";
+import { RecordTableView } from "./record-table";
 import type { CodeLayer } from "@/types/canvas";
 
 interface LayerPreviewProps {
@@ -27,6 +28,8 @@ export const LayerPreview = memo(
         if (!layer) return null;
 
         switch (layer.type) {
+            case LayerType.RecordTable:
+                return <RecordTableView id={id} layer={layer} onPointerDown={onLayerPointerDown} />;
             case LayerType.Frame:
                 return <Frame id={id} layer={layer} onPointerDown={onLayerPointerDown} />;
             case LayerType.Path:
