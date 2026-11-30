@@ -92,6 +92,7 @@ export function isE103Response(value: unknown): value is E103Response {
     if (response.protocol !== "zntl.product-extract" || response.version !== 1) return false;
     if (typeof response.requestId !== "string" || typeof response.url !== "string") return false;
     if (response.status === "found") {
+        if ("error" in response) return false;
         const product = response.product as E103Product | undefined;
         const image = response.image as E103Image | undefined;
         return !!product &&
@@ -106,6 +107,7 @@ export function isE103Response(value: unknown): value is E103Response {
             ["included", "absent", "too_large", "failed"].includes(image.status);
     }
     if (!["not_found", "unsupported", "busy", "failed"].includes(String(response.status))) return false;
+    if ("product" in response || "image" in response) return false;
     const error = response.error as E103Error | undefined;
     return !!error &&
         typeof error === "object" &&

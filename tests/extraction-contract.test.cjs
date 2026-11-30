@@ -46,6 +46,8 @@ test("found response requires image and accepts source-shaped optional string pr
     };
 
     assert.equal(isE103Response(response), true);
+    assert.equal(isE103Response({ ...response, error: { code: "internal", message: "Error", retryable: false } }), false);
+    assert.equal(isE103Response({ ...response, error: undefined }), false);
     assert.equal(isE103Response({ ...response, image: undefined }), false);
     assert.equal(isE103Response({ ...response, product: { ...response.product, price: 12.5 } }), false);
     assert.equal(isE103Response({ ...response, product: { ...response.product, currency: 1 } }), false);
@@ -63,6 +65,10 @@ test("error response accepts only the current closed code union", () => {
     };
 
     assert.equal(isE103Response(response), true);
+    assert.equal(isE103Response({ ...response, product: { shopId: "shop", title: "Item", url: response.url } }), false);
+    assert.equal(isE103Response({ ...response, image: { status: "absent" } }), false);
+    assert.equal(isE103Response({ ...response, product: undefined }), false);
+    assert.equal(isE103Response({ ...response, image: undefined }), false);
     assert.equal(isE103Response({ ...response, error: { ...response.error, code: "new_code" } }), false);
 });
 
