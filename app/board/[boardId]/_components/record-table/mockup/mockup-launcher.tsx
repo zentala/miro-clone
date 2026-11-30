@@ -41,19 +41,19 @@ export function MockupLauncher() {
     return <Popover>
         <PopoverTrigger asChild>
             <Button aria-label="Prototype tools" variant="board" size="icon"
-                className="fixed right-4 top-36 z-30 border border-dashed border-neutral-400 bg-white shadow-md"><FlaskConical /></Button>
+                className="fixed left-4 top-20 z-30 border border-dashed border-neutral-400 bg-white shadow-md"><FlaskConical /></Button>
         </PopoverTrigger>
-        <PopoverContent side="left" align="start" aria-label="Prototype tools" className="flex max-h-[70vh] w-64 flex-col gap-3 overflow-y-auto p-3 text-sm">
+        <PopoverContent side="right" align="start" aria-label="Prototype tools" className="flex max-h-[75vh] w-64 flex-col gap-3 overflow-y-auto p-3 text-sm">
             <p className="rounded bg-muted px-2 py-1 text-xs"><strong>Prototype tools.</strong> Synthetic sample data in a throwaway database. Not part of the product.</p>
             <Choice legend="Scenario (replaces this board)" value={scenario} onChange={load}
                 options={SCENARIOS.map(item => ({ value: item.id, label: item.label, hint: item.hint }))} />
-            <Choice legend="Variant: entering a cell" value={presentation.cellEntry} onChange={cellEntry => change({ cellEntry })} options={[
-                { value: "select-first", label: "A. Select, then edit", hint: "First click selects and drags the table; a click in a selected table edits the cell" },
-                { value: "direct", label: "B. Edit at once", hint: "One click edits a cell; the table moves only by its tab" },
+            <Choice legend="Variant: frame controls" value={presentation.bandControls} onChange={bandControls => change({ bandControls })} options={[
+                { value: "hover", label: "1. On hover or selection", hint: "The frame is always there; handles and pluses appear when the pointer is over the table" },
+                { value: "always", label: "2. Always visible", hint: "Handles and pluses stay in the frame all the time" },
             ]} />
             <Choice legend="Variant: row height" value={presentation.density} onChange={density => change({ density })} options={[
-                { value: "comfortable", label: "1. Comfortable (36)", hint: "Close to the 40 px controls of the app" },
-                { value: "compact", label: "2. Compact (28)", hint: "More rows in the same space" },
+                { value: "comfortable", label: "Comfortable (36)", hint: "Close to the 40 px controls of the app" },
+                { value: "compact", label: "Compact (28)", hint: "More rows in the same space" },
             ]} />
             <Choice legend="Theme preview (table only)" value={presentation.theme} onChange={theme => change({ theme })} options={[
                 { value: "light", label: "Light", hint: "The app as it is today" },

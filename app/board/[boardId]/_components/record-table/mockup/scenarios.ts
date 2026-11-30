@@ -7,7 +7,7 @@ import { toggleObjectLocks } from "@/lib/object-locks";
 import { LocalObject, type BoardStore } from "@/store/use-board-store";
 import { LayerType, type Layer } from "@/types/canvas";
 import type { RecordCellValue, RecordChoiceColor, RecordColumn, RecordTable } from "@/types/record-table";
-import { fittedTableSize, ROW_HEIGHT, type TableDensity } from "../geometry";
+import { BAND, fittedTableSize, ROW_HEIGHT, type TableDensity } from "../geometry";
 import { starterTable } from "../use-create-table";
 
 export type ScenarioId = "new" | "plan" | "shrunk" | "locked";
@@ -60,7 +60,7 @@ function drawings(tableBottom: number): Layer[] {
 export function applyScenario(store: BoardStore, scenario: ScenarioId, density: TableDensity) {
     const table = scenario === "new" ? starterTable() : planTable();
     const fitted = fittedTableSize(table, density);
-    const size = scenario === "shrunk" ? { width: 560, height: ROW_HEIGHT[density] * 4 } : fitted;
+    const size = scenario === "shrunk" ? { width: 560 + 2 * BAND, height: ROW_HEIGHT[density] * 4 + 2 * BAND } : fitted;
     const layers: Layer[] = [
         { type: LayerType.RecordTable, tableId: table.id, ...ORIGIN, ...size },
         ...(scenario === "new" ? [] : drawings(ORIGIN.y + size.height)),

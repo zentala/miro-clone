@@ -7,16 +7,16 @@
 import { useSyncExternalStore } from "react";
 import type { TableDensity } from "./geometry";
 
-export type CellEntry = "select-first" | "direct";
+export type BandControls = "always" | "hover";
 export type TablePresentation = {
-    /** `select-first`: a click selects the table, a second click edits. `direct`: one click edits. */
-    cellEntry: CellEntry;
+    /** `always`: handles and pluses always show in the frame band. `hover`: only while the pointer is over the table or it is selected. */
+    bandControls: BandControls;
     density: TableDensity;
     theme: "light" | "dark";
 };
 
-const STORAGE_KEY = "miro-mockup-table-presentation";
-const DEFAULTS: TablePresentation = { cellEntry: "select-first", density: "comfortable", theme: "light" };
+const STORAGE_KEY = "miro-mockup-table-presentation-r2";
+const DEFAULTS: TablePresentation = { bandControls: "hover", density: "comfortable", theme: "light" };
 
 let current: TablePresentation = DEFAULTS;
 let loaded = false;

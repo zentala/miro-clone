@@ -19,16 +19,17 @@ export type CellRef = { rowId: string; columnId: string };
 type TableGridProps = {
     table: RecordTable;
     rowHeight: number;
-    /** Headers open their menu and cells show an edit cursor. */
+    /** Cells edit and headers open their menu (false while the table is locked). */
     interactive: boolean;
+    /** Show the header menu chevrons (frame controls are visible). */
+    showHints: boolean;
     themeClass: string;
     editing: CellRef | null;
     menuColumnId: string | null;
     actions: TableActions;
     onMenuColumnChange: (columnId: string | null) => void;
     onCellClick: (cell: CellRef) => void;
-    onCellDoubleClick: (cell: CellRef) => void;
-    onCommit: (cell: CellRef, value: RecordCellValue, move?: -1 | 1) => void;
+        onCommit: (cell: CellRef, value: RecordCellValue, move?: -1 | 1) => void;
     onCancel: () => void;
 };
 
@@ -49,7 +50,7 @@ function HeaderCell({ column, index, props }: { column: RecordColumn; index: num
         <PopoverTrigger asChild>
             <button type="button" aria-label={`${column.name} column settings`} onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
                 className={`${base} hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${open ? "bg-accent" : ""}`}>
-                <HeaderLabel column={column} interactive />
+                <HeaderLabel column={column} interactive={props.showHints} />
             </button>
         </PopoverTrigger>
         <TablePopoverContent themeClass={props.themeClass} align="start" className="w-72 p-3">
@@ -71,7 +72,7 @@ function BodyCell({ column, row, props }: { column: RecordColumn; row: RecordRow
         return <CellInput column={column} value={value} onCommit={(next, move) => props.onCommit(cell, next, move)} onCancel={props.onCancel} />;
     }
     return <div data-record-cell={column.type} className={`flex h-full w-full items-center overflow-hidden px-2 ${props.interactive ? "cursor-text hover:bg-accent/60" : ""}`}
-        onClick={() => props.onCellClick(cell)} onDoubleClick={event => { event.stopPropagation(); props.onCellDoubleClick(cell); }}>
+        onClick={() => props.onCellClick(cell)}>
         <CellValue column={column} value={value} />
     </div>;
 }
@@ -96,7 +97,7 @@ export function TableGrid(props: TableGridProps) {
     return <table className="w-full table-fixed border-separate border-spacing-0 text-sm" style={{ minWidth: table.columns.length * MIN_COLUMN_WIDTH }}>
         <thead>{grid.getHeaderGroups().map(group => <tr key={group.id}>
             {group.headers.map(header => <th key={header.id} scope="col" style={{ height: rowHeight }}
-                className="sticky top-0 z-10 border-b border-r bg-muted p-0 last:border-r-0">
+                className="sticky top-0 z-10 border-b border-r border-b-neutral-300 bg-neutral-100 p-0 last:border-r-0 dark:border-b-neutral-600 dark:bg-neutral-900">
                 {renderDef(header.column.columnDef.header, header.getContext())}
             </th>)}
         </tr>)}</thead>

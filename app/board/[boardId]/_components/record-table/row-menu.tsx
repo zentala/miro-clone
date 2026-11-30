@@ -20,7 +20,7 @@ export function RowMenu({ rowId, index, rowCount, themeClass, actions }: RowMenu
     return <Popover>
         <PopoverTrigger asChild>
             <button type="button" aria-label={`Row ${index + 1} actions`}
-                className="pointer-events-auto flex h-full w-6 items-center justify-center rounded text-neutral-400 hover:bg-white hover:text-neutral-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                className="pointer-events-auto flex h-full w-full items-center justify-center text-neutral-500 hover:bg-blue-500/15 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                 <GripVertical className="h-4 w-4" />
             </button>
         </PopoverTrigger>
