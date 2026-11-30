@@ -9,7 +9,7 @@ const ts = require('typescript');
 const root = resolve(__dirname, '..');
 const owned = mkdtempSync(join(tmpdir(), 'miro-board-store-'));
 after(() => rmSync(owned, { recursive: true, force: true }));
-for (const file of ['types/canvas.ts', 'types/board.ts', 'types/extraction.ts', 'lib/document-version.ts', 'store/use-board-store.ts']) {
+for (const file of ['types/canvas.ts', 'types/record-table.ts', 'types/board.ts', 'types/extraction.ts', 'lib/record-tables.ts', 'lib/document-version.ts', 'store/use-board-store.ts']) {
     const { outputText } = ts.transpileModule(readFileSync(join(root, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
     const target = join(owned, file.replace(/\.ts$/, '.js'));
     mkdirSync(dirname(target), { recursive: true });
@@ -22,7 +22,7 @@ const layer = (x, extra = {}) => ({ type: 0, x, y: 0, width: 10, height: 10, fil
 function setup() {
     const saves = [];
     globalThis.fetch = async (_url, init) => { saves.push(JSON.parse(init.body).document); return { ok: true }; };
-    const document = { schemaVersion: 2, layerIds: ['a', 'b', 'c'], layers: { a: layer(0), b: layer(20), c: layer(40) } };
+    const document = { schemaVersion: 6, layerIds: ['a', 'b', 'c'], layers: { a: layer(0), b: layer(20), c: layer(40) }, recordTables: [] };
     const store = new BoardStore({ id: 'board', title: 'Store', createdAt: 1, updatedAt: 1, document });
     let renders = 0;
     store.changed = () => { renders++; };
@@ -87,6 +87,29 @@ test('a paused gesture is one history entry and one save, sent when the gesture 
     await store.queue;
     assert.equal(store.pending, 0, 'Undo during a gesture drops the deferred save');
     assert.equal(saves.at(-1).layers.a.x, 10);
+});
+
+test('record table collection edits use copy-on-write history and save immutable JSON snapshots', async () => {
+    const { store, saves } = setup();
+    const table = {
+        id: 'tasks',
+        columns: [{ id: 'title', name: 'Title', type: 'text' }],
+        rows: [{ id: 'task-a', cells: { title: 'Draft' } }],
+    };
+    const persistedTable = structuredClone(table);
+    store.mutate(({ storage }) => storage.get('recordTables').push(table));
+    table.rows[0].cells.title = 'Changed after push';
+    assert.equal(store.document.recordTables[0].rows[0].cells.title, 'Draft');
+    assert.equal(store.past.length, 1);
+    await store.queue;
+    assert.equal(saves[0].recordTables[0].rows[0].cells.title, 'Draft');
+
+    store.history.undo();
+    assert.deepEqual(store.document.recordTables, []);
+    store.history.redo();
+    assert.deepEqual(store.document.recordTables, [persistedTable]);
+    await store.queue;
+    assert.deepEqual(saves.at(-1).recordTables, [persistedTable]);
 });
 
 test('cursor-only presence updates do not re-render; selection and content changes do', () => {

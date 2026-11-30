@@ -28,6 +28,8 @@ const UPGRADES: Record<number, (document: RawDocument) => RawDocument> = {
             return [id, { ...layer, legacyParentId: parentId }];
         })) : document.layers,
     }),
+    // v5 -> v6: record tables are an ordered document-level collection, separate from canvas layers.
+    5: document => ({ ...document, schemaVersion: 6, recordTables: [] }),
 };
 
 /** Unversioned documents are version 1; any other value must be a positive integer. */

@@ -91,6 +91,7 @@ test('imports mapped layers, sanitizes markup, preserves GIF bytes and keeps uns
     }
     assert.ok(result.unsupported.some(item => item.targetId === null && item.sourceId === null));
     const board = getBoard(result.boardId);
+    assert.deepEqual(board.document.recordTables, []);
     const noteId = pkg.mapping['3458764517517852419'];
     const frameId = pkg.mapping['3458764517517852417'];
     assert.equal(noteId, pkg.mapping['3458764517517852419']);
@@ -170,13 +171,21 @@ test('records interrupted work and resumes from its durable package without crea
     localEdit.layers['local-edit-after-interruption'] = {
         type: 0, x: 12, y: 34, width: 56, height: 78, fill: { r: 1, g: 2, b: 3 }, value: 'Keep this edit',
     };
+    const localTable = {
+        id: 'local-table-after-interruption',
+        columns: [{ id: 'title', name: 'Title', type: 'text' }],
+        rows: [{ id: 'local-row', cells: { title: 'Keep this table' } }],
+    };
+    localEdit.recordTables.push(localTable);
     updateBoard(destination.id, { document: localEdit });
     const savedLocalEdit = getBoard(destination.id).document;
     putGif();
     await assert.rejects(() => resumeInterruptedImport(interrupted[0].packageHash, { assetsDirectory }), /destination board has local edits/);
     assert.deepEqual(getBoard(destination.id).document, savedLocalEdit);
+    assert.deepEqual(getBoard(destination.id).document.recordTables, [localTable]);
     assert.equal(listInterruptedImports().length, 1);
     assert.equal(listInterruptedImports()[0].state, 'interrupted');
+    assert.match(listInterruptedImports()[0].error, /destination board has local edits/);
     const boardCountAfter = new DatabaseSync(databasePath, { readOnly: true });
     try { assert.equal(boardCountAfter.prepare('SELECT COUNT(*) AS count FROM boards').get().count, expectedBoardCount); }
     finally { boardCountAfter.close(); }
@@ -232,4 +241,36 @@ test('CLI imports a generated package and persists its mapped layer in a separat
     } finally {
         rmSync(cliOwned, { recursive: true, force: true });
     }
+});
+
+test('table-only edits protect an interrupted import destination on resume', async () => {
+    const pkg = packageFor('2026-11-27T12:04:00.000Z');
+    const packageHash = createHash('sha256').update(JSON.stringify(pkg)).digest('hex');
+    rmSync(join(assetsDirectory, assetSourceId), { force: true });
+    await assert.rejects(() => importMigrationPackage(pkg, { assetsDirectory }), /ENOENT/);
+
+    const interrupted = listInterruptedImports().find(entry => entry.packageHash === packageHash);
+    assert.ok(interrupted);
+    assert.equal(interrupted.state, 'interrupted');
+    const destination = getBoard(interrupted.boardId);
+    const localEdit = structuredClone(destination.document);
+    const localTable = {
+        id: 'table-only-after-interruption',
+        columns: [{ id: 'title', name: 'Title', type: 'text' }],
+        rows: [{ id: 'local-row', cells: { title: 'Keep this table' } }],
+    };
+    localEdit.recordTables.push(localTable);
+    assert.deepEqual(localEdit.layerIds, []);
+    assert.deepEqual(localEdit.layers, {});
+    updateBoard(destination.id, { document: localEdit });
+    const savedLocalEdit = getBoard(destination.id).document;
+
+    putGif();
+    await assert.rejects(() => resumeInterruptedImport(packageHash, { assetsDirectory }), /destination board has local edits/);
+    assert.deepEqual(getBoard(destination.id).document, savedLocalEdit);
+    assert.deepEqual(getBoard(destination.id).document.recordTables, [localTable]);
+    const retained = listInterruptedImports().find(entry => entry.packageHash === packageHash);
+    assert.ok(retained);
+    assert.equal(retained.state, 'interrupted');
+    assert.match(retained.error, /destination board has local edits/);
 });

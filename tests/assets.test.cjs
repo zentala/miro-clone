@@ -16,7 +16,7 @@ const owned = mkdtempSync(join(tmpdir(), 'miro-assets-'));
 mkdirSync(join(root, 'node_modules', '.cache'), { recursive: true });
 const compiled = mkdtempSync(join(root, 'node_modules', '.cache', 'miro-assets-test-'));
 after(() => { rmSync(owned, { recursive: true, force: true }); rmSync(compiled, { recursive: true, force: true }); });
-const SOURCES = ['types/canvas.ts', 'types/board.ts', 'types/asset.ts', 'types/extraction.ts', 'lib/sqlite.ts', 'lib/document-version.ts',
+const SOURCES = ['types/canvas.ts', 'types/board.ts', 'types/asset.ts', 'types/extraction.ts', 'lib/sqlite.ts', 'lib/document-version.ts', 'lib/record-tables.ts',
     'lib/document-migrations.ts', 'lib/boards.ts', 'lib/image-variants.ts', 'lib/assets.ts'];
 
 let builds = 0;
@@ -205,7 +205,7 @@ test('a new process on the same data root serves the asset; lost or damaged file
     assert.equal(asset.mediaType, 'image/webp');
     assert.deepEqual(readFileSync(path), kept, 'Same bytes after restart');
     assert.deepEqual(second.boards.getBoard(board.id).document,
-        { ...document, schemaVersion: second.version.CURRENT_SCHEMA_VERSION });
+        { ...document, schemaVersion: second.version.CURRENT_SCHEMA_VERSION, recordTables: [] });
     rmSync(second.assets.assetPath(ids.lost));
     const corrupted = Buffer.from(damaged); corrupted[corrupted.length - 3] ^= 0xff;
     writeFileSync(second.assets.assetPath(ids.damaged), corrupted);

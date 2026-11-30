@@ -156,13 +156,13 @@ export async function importMigrationPackage(pkg: MigrationPackage, options: Imp
                     detail: "The parent has no supported board frame; source relation is retained in the raw package." });
             }
         }
-        const document = validateDocument({ schemaVersion: CURRENT_SCHEMA_VERSION, layerIds: imported, layers });
+        const document = validateDocument({ schemaVersion: CURRENT_SCHEMA_VERSION, layerIds: imported, layers, recordTables: [] });
         db.exec("BEGIN IMMEDIATE");
         try {
             const boardRow = db.prepare("SELECT document FROM boards WHERE id=?").get(boardId) as { document: string } | undefined;
             if (!boardRow) throw new Error("Import target board was removed");
             const current = JSON.parse(boardRow.document);
-            if (current.layerIds?.length || Object.keys(current.layers ?? {}).length) {
+            if (current.layerIds?.length || Object.keys(current.layers ?? {}).length || current.recordTables?.length) {
                 throw new Error("Cannot resume import because the destination board has local edits");
             }
             db.prepare("UPDATE boards SET document=?, updated_at=? WHERE id=?").run(JSON.stringify(document), Date.now(), boardId);

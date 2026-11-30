@@ -25,7 +25,7 @@ test('code blocks preserve source and settings through history, migration and re
         method: 'PATCH', headers: { Origin: origin, 'Content-Type': 'application/json' },
         body: JSON.stringify({ document }), signal: AbortSignal.timeout(deadline),
     });
-    const documentWithLayer = layer => ({ schemaVersion: 5, layerIds: ['candidate'], layers: { candidate: layer } });
+    const documentWithLayer = layer => ({ schemaVersion: 6, layerIds: ['candidate'], layers: { candidate: layer }, recordTables: [] });
     const ordinaryTextDocument = documentWithLayer({
         type: 3, x: 1, y: 2, width: 320, height: 180, fill: { r: 255, g: 255, b: 255 }, value: 'ordinary text',
     });
@@ -55,7 +55,7 @@ test('code blocks preserve source and settings through history, migration and re
     for (const fontSize of [8, 48]) {
         assert.equal((await patchDocument(documentWithLayer({ ...validCodeRecord, fontSize }))).status, 200, `Font size ${fontSize} is accepted`);
     }
-    assert.equal((await patchDocument({ schemaVersion: 5, layerIds: [], layers: {} })).status, 200, 'The isolated board is reset for UI coverage');
+    assert.equal((await patchDocument({ schemaVersion: 6, layerIds: [], layers: {}, recordTables: [] })).status, 200, 'The isolated board is reset for UI coverage');
     const source = 'const answer = 42;\n\tconsole.log(answer);\nwindow.__codeExecuted = true;';
     const clickAt = async point => {
         await page('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
@@ -206,8 +206,9 @@ test('code blocks preserve source and settings through history, migration and re
     });
     assert.equal(migrationResponse.status, 200);
     const migrated = await (await fetch(api)).json();
-    assert.equal(migrated.document.schemaVersion, 5);
-    assert.deepEqual(migrated.document.layers['legacy-code'], legacyCode.layers['legacy-code'], 'The existing v4-to-v5 upgrade preserves code metadata');
+    assert.equal(migrated.document.schemaVersion, 6);
+    assert.deepEqual(migrated.document.recordTables, []);
+    assert.deepEqual(migrated.document.layers['legacy-code'], legacyCode.layers['legacy-code'], 'The v4-to-v6 migration preserves code metadata');
     t.diagnostic('Code block migration verified');
 
     const nested = structuredClone(migrated.document);

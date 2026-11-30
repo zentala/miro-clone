@@ -9,7 +9,7 @@ const ts = require('typescript');
 const root = resolve(__dirname, '..');
 const owned = mkdtempSync(join(tmpdir(), 'miro-locks-'));
 after(() => rmSync(owned, { recursive: true, force: true }));
-for (const file of ['types/canvas.ts', 'types/board.ts', 'types/extraction.ts', 'lib/document-version.ts', 'lib/object-locks.ts', 'store/use-board-store.ts']) {
+for (const file of ['types/canvas.ts', 'types/board.ts', 'types/extraction.ts', 'lib/document-version.ts', 'lib/record-tables.ts', 'lib/object-locks.ts', 'store/use-board-store.ts']) {
     const { outputText } = ts.transpileModule(readFileSync(join(root, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
     const target = join(owned, file.replace(/\.ts$/, '.js'));
     mkdirSync(dirname(target), { recursive: true });
@@ -26,7 +26,7 @@ function setup(layers = { outer: frame(), inner: frame('outer'), child: rectangl
     const ids = Object.keys(layers);
     globalThis.fetch = async () => ({ ok: true });
     const store = new BoardStore({ id: 'board', title: 'Locks', createdAt: 1, updatedAt: 1,
-        document: { schemaVersion: 5, layerIds: ids, layers } });
+        document: { schemaVersion: 6, layerIds: ids, layers, recordTables: [] } });
     return store;
 }
 

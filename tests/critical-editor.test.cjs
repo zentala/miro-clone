@@ -22,7 +22,7 @@ test('critical editor: UI create, pointer draw, undo, redo, PNG export, durable 
         assert.equal(response.status, 200);
         const boards = await response.json();
         assert.equal(boards.length, 1); assert.equal(boards[0].title, 'Untitled board');
-        assert.deepEqual(boards[0].document, { schemaVersion: 5, layers: {}, layerIds: [] });
+        assert.deepEqual(boards[0].document, { schemaVersion: 6, layers: {}, layerIds: [], recordTables: [] });
         assert.equal(await renderedStroke(), '');
         for (const method of ['PATCH', 'DELETE']) {
             const response = await fetch(boardUrl.replace('/board/', '/api/boards/'), {
@@ -60,7 +60,7 @@ test('critical editor: UI create, pointer draw, undo, redo, PNG export, durable 
         await until('stroke removed by undo', async () => (await renderedStroke()) === '');
         await saved();
         const board = await (await fetch(boardUrl.replace('/board/', '/api/boards/'))).json();
-        assert.deepEqual(board.document, { schemaVersion: 5, layerIds: [], layers: {} });
+        assert.deepEqual(board.document, { schemaVersion: 6, layerIds: [], layers: {}, recordTables: [] });
     });
     await step('redo restores identical stroke geometry', async () => {
         await click('button[aria-label="Redo (Ctrl+Shift+Z)"]');
@@ -728,7 +728,7 @@ test('critical editor: UI create, pointer draw, undo, redo, PNG export, durable 
         assert.ok(measured.requested === 48 || Math.ceil(measured.width * measured.dpr) > [48, 160, 320, 640, 1280, 2560][[48, 160, 320, 640, 1280, 2560].indexOf(measured.requested) - 1]);
         assert.equal(await evaluate(`document.querySelector('image[aria-label="Board image"]')?.getAttribute('href')?.startsWith('blob:')`), true);
     });
-    await step('pre-version board with all five layer types opens, edits, undoes and saves as v5', async () => {
+    await step('pre-version board with all five layer types opens, edits, undoes and saves as v6', async () => {
         const fill = { r: 10, g: 20, b: 30 };
         // Unversioned synthetic document as stored before E001-T03; record order differs from paint order.
         const fixture = { layerIds: ['note-5', 'rect-1', 'path-3', 'ellipse-2', 'text-4'], layers: {
@@ -760,10 +760,10 @@ test('critical editor: UI create, pointer draw, undo, redo, PNG export, durable 
         for (const type of ['keyDown', 'keyUp']) await page('Input.dispatchKeyEvent', { type, key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
         await until('keyboard move saved with the current schema', () => {
             const document = JSON.parse(read().document);
-            return document.schemaVersion === 5 && document.layers['rect-1'].x === 405;
+            return document.schemaVersion === 6 && document.layers['rect-1'].x === 405;
         });
         await click('button[aria-label="Undo (Ctrl+Z)"]');
-        const expected = { schemaVersion: 5, ...fixture };
+        const expected = { schemaVersion: 6, ...fixture, recordTables: [] };
         await until('undo saved the original content', () => isDeepStrictEqual(JSON.parse(read().document), expected));
         await saved();
         assert.equal(read().title, 'Pre-version fixture');
@@ -784,8 +784,8 @@ test('critical editor: UI create, pointer draw, undo, redo, PNG export, durable 
                 ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(deadline) });
             return { status: response.status, body: await response.json() };
         };
-        const cycle = { schemaVersion: 5, layerIds: ['a'], layers: { a: { type: 7, x: 0, y: 0, width: 1, height: 1, name: 'Cycle', parentId: 'a' } } };
-        assert.deepEqual(await request('future', 'GET'), { status: 409, body: { error: 'Document schema version 99 is newer than supported version 5', code: 'unsupported-version' } });
+        const cycle = { schemaVersion: 6, layerIds: ['a'], layers: { a: { type: 7, x: 0, y: 0, width: 1, height: 1, name: 'Cycle', parentId: 'a' } }, recordTables: [] };
+        assert.deepEqual(await request('future', 'GET'), { status: 409, body: { error: 'Document schema version 99 is newer than supported version 6', code: 'unsupported-version' } });
         assert.equal((await request('future', 'PATCH', { title: 'Renamed' })).status, 409);
         assert.equal((await request('pre-version', 'PATCH', { document: cycle })).body.code, 'cycle');
         assert.equal((await request('pre-version', 'PATCH', { document: cycle })).status, 400);
@@ -858,7 +858,7 @@ test('critical editor: UI create, pointer draw, undo, redo, PNG export, durable 
         assert.equal(served.headers.get('x-content-type-options'), 'nosniff');
         assert.deepEqual(Buffer.from(await served.arrayBuffer()), png, 'Same bytes after restart');
         assert.deepEqual((await (await fetch(`${origin}/api/boards/${board.id}`)).json()).document,
-            { ...document, schemaVersion: 5 });
+            { ...document, schemaVersion: 6, recordTables: [] });
         const report = await (await fetch(`${origin}/api/assets`)).json();
         const mainBoardId = new URL(boardUrl).pathname.split('/').at(-1);
         assert.deepEqual(report.referenced, [

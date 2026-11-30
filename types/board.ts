@@ -1,11 +1,17 @@
 import type { Layer } from "./canvas";
+import type { RecordTable } from "./record-table";
 import type { DocumentErrorCode } from "../lib/document-version";
 
 /**
  * Persisted board content. `layerIds` is the global paint order; layer keys are
  * stable string IDs. See lib/document-version.ts for the schema rules.
  */
-export type BoardDocument = { schemaVersion: number; layerIds: string[]; layers: Record<string, Layer> };
+export type BoardDocument = {
+    schemaVersion: number;
+    layerIds: string[];
+    layers: Record<string, Layer>;
+    recordTables: RecordTable[];
+};
 export type Board = {
     id: string;
     title: string;
