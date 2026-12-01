@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useBoardSelector, useLocalBoard, useSelf } from "@/hooks/use-local-board";
 import { isEffectivelyLocked, toggleObjectLocks } from "@/lib/object-locks";
 import { CanvasMode, type RecordTableLayer } from "@/types/canvas";
 import type { RecordCellValue } from "@/types/record-table";
-import { BAND, clampTableSize, ROW_HEIGHT } from "./geometry";
+import { BAND, ROW_HEIGHT } from "./geometry";
 import { TableFrame } from "./table-frame";
 import { TableGrid, type CellRef } from "./table-grid";
 import { useTableActions } from "./use-table-actions";
@@ -29,28 +29,13 @@ export function RecordTableView({ id, layer, onPointerDown, canvasMode }: Record
     const table = useBoardSelector(current => current.document.recordTables.find(item => item.id === layer.tableId));
     const locked = useBoardSelector(current => isEffectivelyLocked(current.document, id));
     const selected = useSelf(me => me.presence.selection.length === 1 && me.presence.selection[0] === id);
-    const gridRef = useRef<HTMLDivElement>(null);
-    const [scrollbarWidth, setScrollbarWidth] = useState(0);
-    useLayoutEffect(() => {
-        const grid = gridRef.current;
-        if (!grid) return;
-        const measure = () => setScrollbarWidth(grid.offsetWidth - grid.clientWidth);
-        measure();
-        const observer = new ResizeObserver(measure);
-        observer.observe(grid);
-        return () => observer.disconnect();
-    }, [table?.id]);
     const ancestorLocked = useBoardSelector(current => !!layer.parentId && isEffectivelyLocked(current.document, layer.parentId));
     const rowHeight = ROW_HEIGHT;
-    const actions = useTableActions(id, layer.tableId, scrollbarWidth);
+    const actions = useTableActions(id, layer.tableId);
     const [editing, setEditing] = useState<CellRef | null>(null);
     const [menuColumnId, setMenuColumnId] = useState<string | null>(null);
     const [hovered, setHovered] = useState(false);
     const [scrollTop, setScrollTop] = useState(0);
-    // Content-fit keeps the box within the rows and reserves the scrollbar gutter.
-    const fit = table && clampTableSize(table, layer, scrollbarWidth);
-    const needsFit = !!fit && !locked && (fit.width !== layer.width || fit.height !== layer.height);
-    useEffect(() => { if (needsFit && fit) actions.resize(fit); }, [needsFit, fit, actions]);
     if (!table) return null;
 
     const showControls = selected || hovered;
@@ -73,7 +58,7 @@ export function RecordTableView({ id, layer, onPointerDown, canvasMode }: Record
                 themeClass="" locked={locked} ownLocked={!!layer.locked} ancestorLocked={ancestorLocked} showControls={showControls} actions={actions} select={select}
                 onAddColumn={() => setMenuColumnId(actions.addColumn())} onToggleLock={() => toggleObjectLocks(store, [id])}
                 onGrab={event => onPointerDown(event, id)} />
-            <div ref={gridRef} data-record-table-grid tabIndex={0} aria-label="Table grid" className="pointer-events-auto absolute overflow-x-hidden overflow-y-auto bg-card text-card-foreground"
+            <div data-record-table-grid tabIndex={0} aria-label="Table grid" className="pointer-events-auto absolute overflow-x-hidden overflow-y-auto bg-card text-card-foreground"
                 style={{ left: BAND, top: BAND, width: grid.width, height: grid.height, scrollbarGutter: "stable" }}
                 onKeyDown={event => { if (event.target === event.currentTarget && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) event.stopPropagation(); }}
                 onPointerDown={event => { stop(event); select(); }} onPointerUp={stop} onScroll={event => setScrollTop(event.currentTarget.scrollTop)}>

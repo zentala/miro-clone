@@ -4,6 +4,7 @@ import type { RecordTable } from "@/types/record-table";
 export const ROW_HEIGHT = 36;
 export const COLUMN_WIDTH = 160;
 export const MIN_COLUMN_WIDTH = 120;
+export const SCROLLBAR_ALLOWANCE = 16;
 /**
  * Width of the frame band on every side of the grid. The band is part of the table layer and holds
  * the title and table menu (top), row handles (left), add column (right), add row (bottom) and the
@@ -16,7 +17,7 @@ type Shape = Pick<RecordTable, "columns" | "rows">;
 /** The layer size at which every column and row is visible without scrolling, band included. */
 export function fittedTableSize(table: Shape) {
     return {
-        width: table.columns.length * COLUMN_WIDTH + 2 * BAND,
+        width: table.columns.length * COLUMN_WIDTH + 2 * BAND + SCROLLBAR_ALLOWANCE,
         height: (table.rows.length + 1) * ROW_HEIGHT + 2 * BAND,
     };
 }
@@ -26,9 +27,9 @@ export function fittedTableSize(table: Shape) {
  * Height: whole rows only, from the header plus one row up to all rows. Never taller than the
  * content, so the body has no blank area; a shorter table scrolls its rows.
  */
-export function clampTableSize(table: Shape, size: { width: number; height: number }, scrollbarWidth: number) {
+export function clampTableSize(table: Shape, size: { width: number; height: number }) {
     const row = ROW_HEIGHT;
-    const minWidth = Math.max(1, table.columns.length) * MIN_COLUMN_WIDTH + 2 * BAND + scrollbarWidth;
+    const minWidth = Math.max(1, table.columns.length) * MIN_COLUMN_WIDTH + 2 * BAND + SCROLLBAR_ALLOWANCE;
     const visibleRows = Math.round((size.height - 2 * BAND - row) / row);
     const rows = Math.max(Math.min(1, table.rows.length), Math.min(table.rows.length, visibleRows));
     return { width: Math.max(minWidth, Math.round(size.width)), height: (rows + 1) * row + 2 * BAND };

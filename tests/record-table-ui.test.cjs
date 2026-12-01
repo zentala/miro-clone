@@ -7,11 +7,12 @@ const { createCriticalEditor } = require('./critical-editor/setup.cjs');
 const { dateSegment } = require('./record-table-ax.cjs');
 
 test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, async t => {
-    const { origin, page, evaluate, click, until, saved } = await createCriticalEditor(t);
+    const { origin, page, evaluate, click, until, saved, networkEvents } = await createCriticalEditor(t);
     let step = 'setup';
-    const evidence = join(__dirname, '../.plan/e001-t19-evidence/matrix-r7');
+    const evidence = join(__dirname, '../.plan/e001-t19-evidence/matrix-cycle22');
     await mkdir(evidence, { recursive: true });
     const screenshot = async name => { const shot = await page('Page.captureScreenshot',{format:'png'}); await writeFile(join(evidence, name),Buffer.from(shot.data,'base64')); };
+    const hoverEvidence = {};
     try {
     await page('Page.navigate', { url: origin });
     await until('dashboard', () => evaluate('document.querySelector("h1")?.textContent === "Boards" && !document.body.textContent.includes("Loading boards")'));
@@ -239,8 +240,7 @@ test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, asy
     await page('Input.dispatchMouseEvent',{type:'mouseMoved',x:resize.x-600,y:resize.y+600,button:'left',buttons:1});
     await page('Input.dispatchMouseEvent',{type:'mouseReleased',x:resize.x-600,y:resize.y+600,button:'left',buttons:0,clickCount:1});
     const resized = await waitDoc('resize persisted', doc => doc.layers[before.id].width !== before.layer.width);
-    const gutter = await evaluate(`(() => {const g=document.querySelector('[data-record-table-grid]');return g.offsetWidth-g.clientWidth;})()`);
-    assert.equal(resized.layers[before.id].width, resized.recordTables[0].columns.length * 120 + 48 + gutter);
+    assert.equal(resized.layers[before.id].width, resized.recordTables[0].columns.length * 120 + 48 + 16);
     assert.equal(resized.layers[before.id].height, (resized.recordTables[0].rows.length + 1) * 36 + 48);
     step = 'resize grip shorter whole rows';
     const shortGrip = await rect('[data-table-resize]');
@@ -263,7 +263,7 @@ test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, asy
     const metrics = {};
     const saveMetrics = () => writeFile(join(evidence,'scroll-metrics.json'),JSON.stringify(metrics,null,2));
     metrics.minimum = await measureGrid(); await saveMetrics();
-    assert.equal(metrics.minimum.clientWidth,480);
+    assert.ok(metrics.minimum.clientWidth >= 480);
     assert.equal(metrics.minimum.scrollWidth,metrics.minimum.clientWidth);
     assert.ok(metrics.minimum.scrollHeight > metrics.minimum.clientHeight);
     assert.ok(metrics.minimum.columns.every(column => column.width >= 120));
@@ -284,7 +284,7 @@ test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, asy
     metrics.gridScrolled = await measureGrid(); await saveMetrics();
     assert.equal(metrics.gridScrolled.camera,initialCamera);
     await wheel(1000);
-    await until('grid reaches bottom', () => evaluate(`(() => {const g=document.querySelector('[data-record-table-grid]');return g.scrollTop >= g.scrollHeight-g.clientHeight-1;})()`));
+    await until('grid reaches bottom', () => evaluate(`(() => {const g=document.querySelector('[data-record-table-grid]');return g.scrollTop === g.scrollHeight-g.clientHeight;})()`));
     metrics.bottom = await measureGrid(); await saveMetrics();
     assert.equal(metrics.bottom.camera,initialCamera);
     await wheel(80);
@@ -300,6 +300,39 @@ test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, asy
     metrics.topPan = await measureGrid(); await saveMetrics();
     await click('button[aria-label="Reset camera"]');
     await until('camera reset at top', () => evaluate(`document.querySelector('[data-board-camera]').getAttribute('transform') === ${JSON.stringify(initialCamera)}`));
+    step = 'last pixel at each grid edge';
+    const setScroll = async position => evaluate(`(() => { const g=document.querySelector('[data-record-table-grid]'); g.scrollTop=${position}; return g.scrollTop; })()`);
+    const maxScroll = metrics.minimum.scrollHeight - metrics.minimum.clientHeight;
+    assert.ok(maxScroll > 2);
+    assert.equal(await setScroll(maxScroll - 1), maxScroll - 1);
+    await wheel(1);
+    await until('last bottom pixel', () => evaluate(`document.querySelector('[data-record-table-grid]').scrollTop === ${maxScroll}`));
+    metrics.lastBottom = await measureGrid(); assert.equal(metrics.lastBottom.camera, initialCamera);
+    await wheel(80);
+    await until('pan at exact bottom', () => evaluate(`document.querySelector('[data-board-camera]').getAttribute('transform') !== ${JSON.stringify(initialCamera)}`));
+    assert.equal((await measureGrid()).scrollTop, maxScroll);
+    await click('button[aria-label="Reset camera"]');
+    await until('reset after exact bottom', () => evaluate(`document.querySelector('[data-board-camera]').getAttribute('transform') === ${JSON.stringify(initialCamera)}`));
+    assert.equal(await setScroll(1), 1);
+    await wheel(-1);
+    await until('last top pixel', () => evaluate(`document.querySelector('[data-record-table-grid]').scrollTop === 0`));
+    metrics.lastTop = await measureGrid(); assert.equal(metrics.lastTop.camera, initialCamera);
+    await wheel(-80);
+    await until('pan at exact top', () => evaluate(`document.querySelector('[data-board-camera]').getAttribute('transform') !== ${JSON.stringify(initialCamera)}`));
+    assert.equal((await measureGrid()).scrollTop, 0);
+    await click('button[aria-label="Reset camera"]');
+    await until('reset after exact top', () => evaluate(`document.querySelector('[data-board-camera]').getAttribute('transform') === ${JSON.stringify(initialCamera)}`));
+    for (const modifier of [2, 4]) for (const position of [0, Math.floor(maxScroll / 2), maxScroll]) {
+        assert.equal(await setScroll(position), position);
+        const zoom = await evaluate(`Number(document.querySelector('[data-zoom-level]').dataset.zoomLevel)`);
+        await wheel(-80, 0, modifier);
+        await until('modifier zoom at grid position', () => evaluate(`Number(document.querySelector('[data-zoom-level]').dataset.zoomLevel) > ${zoom}`));
+        assert.equal((await measureGrid()).scrollTop, position);
+        await click('button[aria-label="Reset camera"]');
+        await until('reset after modifier', () => evaluate(`document.querySelector('[data-board-camera]').getAttribute('transform') === ${JSON.stringify(initialCamera)}`));
+    }
+    await saveMetrics();
+    assert.equal(await setScroll(0), 0);
     step = 'keyboard grid scroll';
     for (let attempt=0; attempt<60 && !(await evaluate(`document.activeElement?.matches('[data-record-table-grid]')`)); attempt++) await key('Tab','Tab',9);
     assert.equal(await evaluate(`document.activeElement?.matches('[data-record-table-grid]')`),true,'Grid is keyboard reachable');
@@ -313,6 +346,71 @@ test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, asy
     metrics.zoom = await measureGrid(); await saveMetrics();
     await click('button[aria-label="Reset camera"]');
     await until('camera reset after zoom', () => evaluate(`document.querySelector('[data-board-camera]').getAttribute('transform') === ${JSON.stringify(initialCamera)}`));
+    step = 'locked minimum across classic and emulated overlay tracks';
+    await click('button[aria-label="Table actions"]'); await menuItem('Lock table');
+    await waitDoc('minimum lock saved', doc => doc.layers[before.id].locked === true);
+    await saved();
+    const lockedMinimum = await tableSnapshot();
+    assert.equal(lockedMinimum.layer.width, 4 * 120 + 48 + 16);
+    const writes = () => networkEvents.filter(event => event.event === 'requestWillBeSent' && ['PUT', 'PATCH', 'POST'].includes(event.method) && event.url.includes('/api/boards/')).length;
+    const trackMetrics = {};
+    for (const mode of ['classic', 'overlay-emulated']) {
+        const writesBefore = writes();
+        await page('Page.reload'); await until('locked table after reload', () => evaluate(`!!document.querySelector('[data-record-table-grid]')`));
+        await saved();
+        if (mode === 'overlay-emulated') await evaluate(`(() => { const style=document.createElement('style'); style.textContent='[data-record-table-grid] { scrollbar-width: none !important; }'; document.head.append(style); })()`);
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        const m = await measureGrid(); trackMetrics[mode] = m;
+        assert.equal(m.offsetWidth - m.clientWidth === 0, mode === 'overlay-emulated');
+        assert.ok(m.clientWidth >= 480); assert.equal(m.scrollWidth,m.clientWidth);
+        assert.ok(m.columns.every(column => column.width >= 120));
+        assert.equal(m.clientHeight, 4 * 36);
+        assert.ok(m.rows.slice(0, 3).every(row => Math.abs(row.height - 36) < 1));
+        assert.ok(Math.abs(m.columns.at(-1).right-m.clientRight) < 1);
+        for (const width of Object.values(m.bands)) assert.ok(Math.abs(width-24)<1);
+        assert.deepEqual((await tableSnapshot()).layer, lockedMinimum.layer);
+        assert.deepEqual((await tableSnapshot()).table, lockedMinimum.table);
+        assert.equal(writes(), writesBefore, 'Opening and measuring must not save');
+        await screenshot(`locked-${mode}.png`);
+    }
+    await writeFile(join(evidence,'track-metrics.json'),JSON.stringify(trackMetrics,null,2));
+    step = 'hover locked table handle and expose actions';
+    t.diagnostic(step);
+    const outsidePoint = await until('visible point outside table', () => evaluate(`(() => {
+        const table = document.querySelector('[data-record-table]');
+        if (!table) return false;
+        const bounds = table.getBoundingClientRect();
+        for (let y = 10; y < innerHeight; y += 40) for (let x = 10; x < innerWidth; x += 40) {
+            if (x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom) continue;
+            const hit = document.elementFromPoint(x, y);
+            if (hit && !table.contains(hit) && getComputedStyle(hit).visibility === 'visible') return { x, y };
+        }
+        return false;
+    })()`));
+    hoverEvidence.outsidePoint = outsidePoint;
+    await page('Input.dispatchMouseEvent', { type: 'mouseMoved', ...outsidePoint });
+    const lockedHandlePoint = await until('unobstructed table handle', () => evaluate(`(() => {
+        const handle = document.querySelector('[aria-label="Move table"]');
+        if (!handle) return false;
+        const bounds = handle.getBoundingClientRect();
+        const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        return bounds.width > 0 && bounds.height > 0 && x >= 0 && x < innerWidth && y >= 0 && y < innerHeight && hit && handle.contains(hit) ? { x, y } : false;
+    })()`));
+    hoverEvidence.lockedHandlePoint = lockedHandlePoint;
+    await page('Input.dispatchMouseEvent', { type: 'mouseMoved', ...lockedHandlePoint });
+    hoverEvidence.actionsPoint = await until('visible unobstructed table actions after hover', () => evaluate(`(() => {
+        const button = document.querySelector('button[aria-label="Table actions"]');
+        if (!button) return false;
+        const bounds = button.getBoundingClientRect();
+        const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        return bounds.width > 0 && bounds.height > 0 && getComputedStyle(button).visibility === 'visible' && hit && button.contains(hit) ? { x, y } : false;
+    })()`));
+    assert.ok(hoverEvidence.actionsPoint);
+    await click('button[aria-label="Table actions"]'); await menuItem('Unlock table');
+    await waitDoc('minimum unlock saved', doc => !doc.layers[before.id].locked);
+    await until('unlock menu closed after tracks', () => evaluate(`!document.querySelector('[role="menu"][aria-label="Table actions"]')`));
     step = 'width above minimum and unshortened wheel';
     let wideGrip = await rect('[data-table-resize]');
     await page('Input.dispatchMouseEvent',{type:'mouseMoved',...wideGrip});
@@ -376,6 +474,19 @@ test('table frame geometry, data lifecycle and reload', { timeout: 120000 }, asy
     const finalTrace = await evaluate('window.__tableTrace || null');
     if (finalTrace) await writeFile(join(evidence,'trace.json'), JSON.stringify(finalTrace,null,2));
     } catch (error) {
+        if (step === 'hover locked table handle and expose actions') {
+            hoverEvidence.dom = await evaluate(`(() => {
+                const describe = e => e ? { tag: e.tagName, label: e.getAttribute('aria-label'), id: e.id, className: e.getAttribute('class') } : null;
+                const inspect = selector => {
+                    const e = document.querySelector(selector); if (!e) return null;
+                    const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+                    return { x, y, width: r.width, height: r.height, visibility: getComputedStyle(e).visibility, disabled: !!e.disabled, hit: describe(document.elementFromPoint(x, y)) };
+                };
+                return { handle: inspect('[aria-label="Move table"]'), button: inspect('button[aria-label="Table actions"]') };
+            })()`).catch(() => null);
+            hoverEvidence.outsideHit = hoverEvidence.outsidePoint ? await evaluate(`(() => { const e = document.elementFromPoint(${hoverEvidence.outsidePoint.x}, ${hoverEvidence.outsidePoint.y}); return e ? { tag: e.tagName, label: e.getAttribute('aria-label'), className: e.getAttribute('class') } : null; })()`).catch(() => null) : null;
+            await writeFile(join(evidence, 'locked-hover-failure.json'), JSON.stringify(hoverEvidence, null, 2));
+        }
         const dateTrace = await evaluate('window.__dateTrace || null').catch(() => null);
         if (dateTrace) await writeFile(join(evidence,'date-events-on-failure.json'),JSON.stringify(dateTrace,null,2));
         const ax = await page('Accessibility.getFullAXTree').catch(() => null);
