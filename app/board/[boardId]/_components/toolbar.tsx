@@ -137,8 +137,8 @@ const Toolbar = ({
     }, [importImage]);
 
     return (
-        <div className="absolute top-[50%] -translate-y-[50%] left-2 flex flex-col gap-y-4">
-            <div className="bg-white rounded-md p-1.5 flex gap-1 flex-col items-center shadow-md">
+        <div className="absolute top-[50%] -translate-y-[50%] left-2 flex flex-col gap-y-4 max-[640px]:gap-y-1">
+            <div className="bg-white rounded-md p-1.5 flex gap-1 max-[640px]:gap-0.5 flex-col items-center shadow-md">
                 <ToolButton
                     label="Select (Ctrl+A)"
                     icon={MousePointer2}
