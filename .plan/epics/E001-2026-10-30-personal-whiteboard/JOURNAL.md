@@ -551,3 +551,189 @@ change or product edit follows from these corrections.
 - 2026-11-26 JOURNAL patch attempts: two context-based `apply_patch` attempts
   failed without changing the file because their expected trailing context did
   not match. The receipts above were then appended directly.
+- 2026-11-26 T06 deterministic blob-lifetime regression against unchanged
+  product source 3590bc4: command
+  `node --test --test-concurrency=1 --test-name-pattern='a rendered image variant remains usable until a held replacement commits' tests/progressive-images.test.cjs`
+  in `/home/zentala/code/miro-clone/.plan/worktrees/e001-t06`; exit 1. Exact
+  TAP failure output:
+
+  ```text
+  TAP version 13
+  # (node:3333046) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+  # (Use `node --trace-warnings ...` to show where the warning was created)
+  # Subtest: a rendered image variant remains usable until a held replacement commits
+  not ok 1 - a rendered image variant remains usable until a held replacement commits
+    ---
+    duration_ms: 1251.292989
+    type: 'test'
+    location: '/home/zentala/code/miro-clone/.plan/worktrees/e001-t06/tests/progressive-images.test.cjs:166:1'
+    failureType: 'testCodeFailure'
+    error: |-
+      The currently rendered href stays usable until replacement/removal: {"href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","referenced":true,"heldStarted":true,"responseReadyAt":262.3999999910593,"revoked":true,"revoke":{"event":"revoke","at":221.3999999910593,"href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","referencedBy":[{"element":"svg:image","layerId":"regression-image"}],"loadedBeforeRevoke":true},"events":[{"event":"create","at":163.5,"href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","blobType":"image/webp"},{"event":"href-replaced","at":164.09999999403954,"previous":"blob:http://127.0.0.1:46131/d392506f-98f1-47cc-89fd-a0918eda20ac","href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","owner":{"element":"svg:image","layerId":"regression-image"}},{"event":"load","at":164.70000000298023,"href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","owner":{"element":"svg:image","layerId":"regression-image"}},{"event":"revoke","at":221.3999999910593,"href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","referencedBy":[{"element":"svg:image","layerId":"regression-image"}],"loadedBeforeRevoke":true}]}
+      
+      true !== false
+      
+    code: 'ERR_ASSERTION'
+    name: 'AssertionError'
+    expected: false
+    actual: true
+    operator: 'strictEqual'
+    stack: |-
+      TestContext.<anonymous> (/home/zentala/code/miro-clone/.plan/worktrees/e001-t06/tests/progressive-images.test.cjs:279:12)
+      async Test.run (node:internal/test_runner/test:1054:7)
+      async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+    ...
+  # Variant lifetime while replacement response is held: {"initialHref":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","referenced":true,"heldStarted":true,"responseReadyAt":262.3999999910593,"revoked":true,"revoke":{"event":"revoke","at":221.3999999910593,"href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","referencedBy":[{"element":"svg:image","layerId":"regression-image"}],"loadedBeforeRevoke":true},"events":[{"event":"create","at":163.5,"href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","blobType":"image/webp"},{"event":"href-replaced","at":164.09999999403954,"previous":"blob:http://127.0.0.1:46131/d392506f-98f1-47cc-89fd-a0918eda20ac","href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","owner":{"element":"svg:image","layerId":"regression-image"}},{"event":"load","at":164.70000000298023,"href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","owner":{"element":"svg:image","layerId":"regression-image"}},{"event":"revoke","at":221.3999999910593,"href":"blob:http://127.0.0.1:46131/cd6d97bd-b498-47d6-ad5f-93679cfd97ae","referencedBy":[{"element":"svg:image","layerId":"regression-image"}],"loadedBeforeRevoke":true}]}
+  # Cleanup complete: owned Next/Chromium exited; temporary SQLite, profile and downloads removed
+  1..1
+  # tests 1
+  # suites 0
+  # pass 0
+  # fail 1
+  # cancelled 0
+  # skipped 0
+  # todo 0
+  # duration_ms 1407.405547
+  exit_code=1
+  ```
+  The captured source lifecycle is a loaded WebP variant still referenced by
+  `svg:image` when cleanup revoked its blob URL, while the replacement request
+  was held. The known owning main `just check` exit 1 remains OPEN.
+- 2026-11-26 W2 reproduction attempt 1 (before revoke-reference counting was
+  added): `node --test --test-concurrency=1 --test-name-pattern='ARCH W2 image slice' tests/progressive-images.test.cjs`, exit 0, TAP 1/1 pass. Fit: 800/800 loaded and decoded, 0 image errors, 0 active/pending, 628,408 response bytes in 2,257 ms; final uncancelled network failures 0, active requests 0; test duration 22,158 ms. The known `ERR_FILE_NOT_FOUND` did not reproduce.
+- 2026-11-26 W2 reproduction attempt 2 (separate run): same focused command,
+  exit 0, TAP 1/1 pass. Fit: 800/800 loaded and decoded, 0 image errors,
+  0 active/pending, 623,720 response bytes in 2,222.5 ms; final uncancelled
+  network failures 0, active requests 0; test duration 21,349.6 ms. The known
+  error did not reproduce.
+- 2026-11-26 W2 reproduction attempt 3 (separate run): same focused command,
+  exit 0, TAP 1/1 pass. Fit: 800/800 loaded and decoded, 0 image errors,
+  0 active/pending, 628,408 response bytes in 2,757.8 ms; final uncancelled
+  network failures 0, active requests 0; test duration 22,128.8 ms. The known
+  error did not reproduce.
+- 2026-11-26 W2 lifecycle diagnostic run (separate from attempts 1–3): same
+  focused command, exit 0, TAP 1/1 pass, test duration 21,192.6 ms. Fit:
+  800/800 loaded and decoded, 0 image errors, 0 active/pending, 628,408 response
+  bytes in 2,188.1 ms; final uncancelled network failures 0. The diagnostic
+  counted 803 blob revocations while a rendered SVG image still referenced the
+  URL. Captured `performance.now()` revoke times span 2,863.2–4,068.8 ms; each
+  displayed record included the live image's W2 layer ID. This is lifecycle
+  evidence, not an observed `ERR_FILE_NOT_FOUND`; that owning main failure stays
+  OPEN.
+- 2026-11-26 ROOT independent baseline on unchanged product source 3590bc4:
+  isolated test-only copy of the held-variant regression exited 1, TAP 0/1
+  pass, duration 1,330.985988 ms (log
+  `/tmp/miro-resume-20261125/T06-root-held-variant-baseline.log`, exit file
+  `/tmp/miro-resume-20261125/T06-root-held-variant-baseline.exit` contains `1`).
+  Exact lifecycle: blob WebP URL created at page time 162.6 ms, assigned to
+  `svg:image` at 163.2 ms, loaded at 164.3 ms, then revoked at 236 ms while
+  that same image/layer `regression-image` still referenced it; the 320px
+  replacement body became ready at 279 ms and remained held. This independently
+  reproduces the deterministic lifetime failure on 3590bc4. The historical
+  owning-main uncancelled request URL is still unobserved; its `just check`
+  exit 1 remains OPEN.
+- 2026-11-26 source-review finding on the first correction draft: a
+  document-wide subtree `MutationObserver` in every image hook instance would
+  create 800 observers for the W2 board; each mutation/frame could trigger a
+  full `querySelectorAll('image')` scan. Retire this design before further
+  source changes. Keep ownership local to each rendered image/href, defer
+  revocation until replacement commit/load or element unmount, and preserve
+  late-response, preview and unmount cleanup plus real error assertions.
+- 2026-11-26 local-ownership candidate focused failure, preserved before the
+  next correction: command
+  `node --test --test-concurrency=1 --test-name-pattern='a rendered image variant remains usable until a held replacement commits' tests/progressive-images.test.cjs`
+  in `/home/zentala/code/miro-clone/.plan/worktrees/e001-t06`; exit 1. Exact
+  TAP output:
+
+  ```text
+  TAP version 13
+  # (node:3413916) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+  # (Use `node --trace-warnings ...` to show where the warning was created)
+  # Subtest: a rendered image variant remains usable until a held replacement commits
+  not ok 1 - a rendered image variant remains usable until a held replacement commits
+    ---
+    duration_ms: 5401.169215
+    type: 'test'
+    location: '/home/zentala/code/miro-clone/.plan/worktrees/e001-t06/tests/progressive-images.test.cjs:166:1'
+    failureType: 'testCodeFailure'
+    error: |-
+      The currently rendered href stays usable until replacement/removal: {"href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","referenced":true,"heldStarted":true,"responseReadyAt":587.1000000089407,"revoked":true,"revoke":{"event":"revoke","at":570.9000000059605,"href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","referencedBy":[{"element":"svg:image","layerId":"regression-image"}],"loadedBeforeRevoke":true},"events":[{"event":"create","at":511.40000000596046,"href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","blobType":"image/webp"},{"event":"href-replaced","at":511.90000000596046,"previous":"blob:http://127.0.0.1:43789/97fd73a3-14ce-4056-b30c-05156fa6d96b","href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","owner":{"element":"svg:image","layerId":"regression-image"}},{"event":"load","at":512.8000000119209,"href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","owner":{"element":"svg:image","layerId":"regression-image"}},{"event":"revoke","at":570.9000000059605,"href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","referencedBy":[{"element":"svg:image","layerId":"regression-image"}],"loadedBeforeRevoke":true}]}
+      
+      true !== false
+      
+    code: 'ERR_ASSERTION'
+    name: 'AssertionError'
+    expected: false
+    actual: true
+    operator: 'strictEqual'
+    stack: |-
+      TestContext.<anonymous> (/home/zentala/code/miro-clone/.plan/worktrees/e001-t06/tests/progressive-images.test.cjs:279:12)
+      async Test.run (node:internal/test_runner/test:1054:7)
+      async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+    ...
+  # Variant lifetime while replacement response is held: {"initialHref":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","referenced":true,"heldStarted":true,"responseReadyAt":587.1000000089407,"revoked":true,"revoke":{"event":"revoke","at":570.9000000059605,"href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","referencedBy":[{"element":"svg:image","layerId":"regression-image"}],"loadedBeforeRevoke":true},"events":[{"event":"create","at":511.40000000596046,"href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","blobType":"image/webp"},{"event":"href-replaced","at":511.90000000596046,"previous":"blob:http://127.0.0.1:43789/97fd73a3-14ce-4056-b30c-05156fa6d96b","href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","owner":{"element":"svg:image","layerId":"regression-image"}},{"event":"load","at":512.8000000119209,"href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","owner":{"element":"svg:image","layerId":"regression-image"}},{"event":"revoke","at":570.9000000059605,"href":"blob:http://127.0.0.1:43789/2bcd7369-cc7a-4179-8e9e-31914d826cb4","referencedBy":[{"element":"svg:image","layerId":"regression-image"}],"loadedBeforeRevoke":true}]}
+  # Cleanup complete: owned Next/Chromium exited; temporary SQLite, profile and downloads removed
+  1..1
+  # tests 1
+  # suites 0
+  # pass 0
+  # fail 1
+  # cancelled 0
+  # skipped 0
+  # todo 0
+  # duration_ms 5934.757367
+  exit_code=1
+  ```
+  This failure occurred after the first local-ownership refactor. The
+  synchronous `collectRetiredUrls()` call from effect cleanup could observe
+  stale local rendered-href state and revoke the still-rendered URL. The next
+  source correction removed collection from cleanup/association; its test
+  result remains NOT_CHECKED until the shared browser slot is released.
+- 2026-11-26 evidence clarification from ROOT: the focused command above used
+  the existing `.next` bundle because `tests/critical-editor/setup.cjs` starts
+  `next start`; it ran before a fresh build of the edited hook. Preserve its
+  exit 1 and output as a stale-bundle baseline observation, not a failure or
+  pass for the changed source. Changed-source behavior remains NOT_CHECKED.
+- 2026-11-26 fresh source build attempt: `npm run build 2>&1 | tee
+  /tmp/miro-e001-t06-current-build-20261126.log` exited 1; exact exit is stored
+  in `/tmp/miro-e001-t06-current-build-20261126.exit`. Next compiled source,
+  then TypeScript failed at `hooks/use-visible-assets.ts:59` because the
+  configured JavaScript target does not support `for...of` over `Set` without
+  `downlevelIteration` (disabled). No focused tests ran against this result;
+  the expected standalone artifact was not verified. Preserve this failed
+  build separately; correct the source iteration before a fresh owning build.
+- 2026-11-26 corrected current-source build: `npm run build 2>&1 | tee
+  /tmp/miro-e001-t06-current-build-after-set-fix-20261126.log` exited 0; exact
+  exit file is `/tmp/miro-e001-t06-current-build-after-set-fix-20261126.exit`
+  (`0`). Artifact verified at `.next/standalone/server.js` (4,607 bytes).
+  The existing custom-color-picker `useMemo` dependency warning remains.
+- 2026-11-26 current-bundle held-replacement regression:
+  `node --test --test-concurrency=1 --test-name-pattern='a rendered image variant remains usable until a held replacement commits' tests/progressive-images.test.cjs`
+  exited 0; exact log/exit are
+  `/tmp/miro-e001-t06-held-current-20261126.log` and
+  `/tmp/miro-e001-t06-held-current-20261126.exit`. TAP 1/1 pass, 0 fail,
+  duration 1,762.446 ms. The loaded WebP remained referenced and unrevoked
+  while the width-320 response was held (`responseReadyAt=271.8 ms`); the
+  replacement completed and the held stale response settled without an image
+  error or uncancelled network failure. This is against the corrected fresh
+  bundle; the earlier stale-bundle exit 1 remains separate.
+- 2026-11-26 current-bundle W2 image-slice check:
+  `node --test --test-concurrency=1 --test-name-pattern='ARCH W2 image slice' tests/progressive-images.test.cjs`
+  exited 0; exact log/exit are `/tmp/miro-e001-t06-w2-current-20261126.log`
+  and `/tmp/miro-e001-t06-w2-current-20261126.exit`. TAP 1/1 pass, 0 fail,
+  duration 21,659.238964 ms. All 800 images loaded and decoded; fit had
+  623,720 response bytes in 2,479.8 ms, 0 errors/active/pending; final
+  uncancelled network failures 0, active requests 0, original fetches 0,
+  peak fetch concurrency 8. Blob revoke-while-referenced count was 0. Source
+  pixels remain 490,000 each from 9 templates and decoded memory is
+  NOT_CHECKED; the full mixed W2 workload is not measured.
+- 2026-11-26 T25 current-bundle capacity measurement:
+  `node tests/capacity/measure-capacity.cjs --workloads=2000 --viewports=1280x900 --dprs=1 --zooms=1`
+  exited 0; exact log/exit are
+  `/tmp/miro-e001-t06-t25-capacity-current-20261126.log` and
+  `/tmp/miro-e001-t06-t25-capacity-current-20261126.exit`. At 2,000 objects,
+  1280x900, DPR 1: `undoFrameMs=21.4`, `dragFrameP95Ms=16.7`,
+  `dragFrameMaxMs=16.7` (all under the accepted 100 ms bound); first render
+  592.1 ms, heap 118.9 MiB, DOM nodes 5,257, key-move frame 24.2 ms. Full
+  `just check` remains unrun pending independent verification; the historical
+  owning main `just check` exit 1 remains OPEN.
