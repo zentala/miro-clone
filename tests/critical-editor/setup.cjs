@@ -1,7 +1,7 @@
 // Real browser acceptance using only Node builtins and installed Chromium.
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
-const { mkdtemp, mkdir, readFile, rm, stat } = require('node:fs/promises');
+const { mkdtemp, mkdir, readFile, readdir, rm, stat } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join, resolve } = require('node:path');
 const { createServer } = require('node:net');
@@ -32,10 +32,14 @@ async function unusedPort() {
 }
 function child(command, args, options) {
     const process = spawn(command, args, { ...options, stdio: ['ignore', 'pipe', 'pipe'] });
-    const record = { process, log: '', error: null, closed: false };
+    const record = { process, log: '', stderr: '', error: null, closed: false, exitCode: null, signalCode: null };
     process.once('error', error => { record.error = error; });
-    process.once('close', () => { record.closed = true; });
-    for (const stream of [process.stdout, process.stderr]) stream.on('data', data => { record.log = (record.log + data).slice(-12000); });
+    process.once('close', (exitCode, signalCode) => { record.closed = true; record.exitCode = exitCode; record.signalCode = signalCode; });
+    process.stdout.on('data', data => { record.log = (record.log + data).slice(-12000); });
+    process.stderr.on('data', data => {
+        record.log = (record.log + data).slice(-12000);
+        record.stderr = (record.stderr + data).slice(-2048);
+    });
     return record;
 }
 async function stop(record) {
@@ -154,10 +158,33 @@ async function createCriticalEditor(t) {
         XDG_CACHE_HOME: join(owned, 'xdg-cache'),
     } });
     processes.push(chromium);
-    const devtools = await until('owned Chromium debugging endpoint', async () => {
-        if (chromium.error || chromium.closed) throw new Error(`Chromium failed: ${chromium.error || chromium.log}`);
-        try { return (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).trim().split('\n'); } catch { return false; }
-    });
+    let devtools;
+    try {
+        devtools = await until('owned Chromium debugging endpoint', async () => {
+            if (chromium.error || chromium.closed) throw new Error(`Chromium failed: ${chromium.error || chromium.log}`);
+            try { return (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).trim().split('\n'); } catch { return false; }
+        });
+    } catch (error) {
+        if (error.message.startsWith('Timed out waiting for owned Chromium debugging endpoint')) {
+            const portFile = join(profile, 'DevToolsActivePort');
+            let portFileContents = null;
+            try { portFileContents = await readFile(portFile, 'utf8'); } catch {}
+            let profileEntries = [];
+            try { profileEntries = await readdir(profile); } catch {}
+            t.diagnostic(`Chromium DevToolsActivePort timeout: ${JSON.stringify({
+                pid: chromium.process.pid,
+                closed: chromium.closed,
+                error: chromium.error ? String(chromium.error) : null,
+                exitCode: chromium.exitCode,
+                signalCode: chromium.signalCode,
+                portFileExists: portFileContents !== null,
+                portFileContents,
+                profileEntries,
+                stderrTail: chromium.stderr.slice(-2048),
+            })}`);
+        }
+        throw error;
+    }
     cdp = await CDP.connect(`ws://127.0.0.1:${devtools[0]}${devtools[1]}`);
     const { targetId } = await cdp.call('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await cdp.call('Target.attachToTarget', { targetId, flatten: true });
