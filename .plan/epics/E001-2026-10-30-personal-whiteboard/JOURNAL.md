@@ -551,3 +551,18 @@ change or product edit follows from these corrections.
 - 2026-11-26 JOURNAL patch attempts: two context-based `apply_patch` attempts
   failed without changing the file because their expected trailing context did
   not match. The receipts above were then appended directly.
+
+- 2026-11-29 T13 independent source review R2 of candidate `9ab4f01` (source
+  reconciliation branch): focused `node --experimental-strip-types --test
+  tests/extraction-contract.test.cjs` passed 4/4. Review FAIL: `isE103Response`
+  accepts an `included` image with no mime/bytes/dataUrl, accepts malformed
+  image fields, allows product/image fields on error statuses, and does not
+  validate nonempty bounded requestId or HTTPS response URL. It also cannot
+  establish the request/response requestId and exact-URL echo because its API
+  accepts no originating request. Tests cover source-shaped basics but omit
+  these invalid combinations and do not establish producer conformance for
+  details beyond the cited source receipt. An accidental broad `node --test`
+  invocation from stdin ran unrelated repository tests and failed because
+  `.next/standalone` was absent; this was not a T13 check and the command was
+  stopped after its output exposed the unintended discovery scope. Candidate
+  remains NOT ACCEPTED pending correction and independent re-review.
