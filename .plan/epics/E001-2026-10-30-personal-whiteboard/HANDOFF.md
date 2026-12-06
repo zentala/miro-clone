@@ -257,3 +257,13 @@ activation, backup and intended HTTPS/replacement evidence: not checked.
 Record each genuine wait at the existing owner once and continue independent
 accepted work; do not create another PO/DM or task queue. Review of plan content
 does not resolve those future execution conditions.
+
+## T13 local extraction draft
+
+The local consumer schema and its bounded owner-handoff draft live in
+[`docs/extraction-contract.md`](../../../docs/extraction-contract.md).
+They reflect the current E103 producer source while recording that its readable
+contract example uses numeric `price: 0` and the source type uses optional
+string `price`/`currency`. This discrepancy does not amend the external
+contract or establish agreement. The draft has not been sent; T14 still needs
+the extension owner's delivered capability and receipt.
