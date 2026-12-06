@@ -2,7 +2,7 @@
 formatVersion: 1
 id: "E001-T06"
 title: "Generate variants and bound viewport image loading"
-status: "done"
+status: "in_progress"
 priority: "high"
 type: "feature"
 dependencies: ["E001-T05", "E001-T07"]
@@ -16,8 +16,8 @@ write_set: ["lib/image-variants.ts", "lib/assets.ts", "types/asset.ts", "hooks/u
 handoff_ref: "../HANDOFF.md"
 verification: ["just check"]
 commit: "feat(images): cache fitted image previews (3590bc4)"
-completion: "Yes"
-execution: "PO accepted 3590bc4 after independent source, build, progressive/image workflow, full-fit measurement and scoped visual review; fast-forward integrated and pushed to origin/main. Full just check completed with all reported checks/tests passing; the closed command session did not separately expose its shell exit code. Preserve that limitation and all earlier failures."
+completion: "No"
+execution: "PO accepted 3590bc4 after independent source/build/focused/runtime/visual review and it was fast-forward integrated and pushed, but the owning full just check on main captured exit 1: progressive-images W2 reported one uncancelled net::ERR_FILE_NOT_FOUND after camera transitions (4 pass/1 fail, 6 active at end). ROOT scratch diagnostic on exact 3590bc4 did not reproduce (5/5 PASS, final uncancelled failures 0), so the main failure remains OPEN and no failing URL is known. Preserve the scoped T06 correction and all earlier failures; diagnose exact URL/lifecycle before product changes."
 phase: 5
 completed_at: "2026-11-26"
 commits: ["3590bc4"]
