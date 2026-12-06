@@ -551,3 +551,112 @@ change or product edit follows from these corrections.
 - 2026-11-26 JOURNAL patch attempts: two context-based `apply_patch` attempts
   failed without changing the file because their expected trailing context did
   not match. The receipts above were then appended directly.
+- 2026-11-26 T12 integrated candidate was rebased successfully from T10-era
+  main; no conflict. It now includes T10 `5e28285`, accepted T06, and T12. The
+  clean integration worktree is `.plan/worktrees/e001-t12-integrated`; source
+  review found no rebase conflict. The first T12 full owning gate is starting
+  here and will include production build plus card/rich-text/browser checks.
+- 2026-11-26 First T12 full `just check` on the rebased integration candidate
+  exited 2 at the initial TypeScript command; no production build or browser
+  tests ran. It reported a real JSX typing error: `product-card.tsx:130` sets
+  `xmlns` on a `div`, which is not in `HTMLAttributes<HTMLDivElement>`. The same
+  typecheck also could not resolve installed `@tiptap/*` packages and emitted
+  dependent implicit-any errors, because this fresh integration checkout's
+  dependency state has not yet been reconciled. Preserve this whole first
+  result as FAIL/NOT_CHECKED; inspect the worktree's node_modules target before
+  any install, and send the one-file JSX correction to a compatible T12 author.
+  Log and exit: `/tmp/miro-e001-t12-final-just-check-20261126.log/.exit`.
+- 2026-11-26 T12 integrated candidate `a8293c9` is now based directly on
+  delivered T10 `5e28285`. Its first `just check` exited 2: a concrete TS2322
+  rejected `xmlns` on a `div`; the same fresh worktree also lacked locked
+  dependencies (`node_modules` absent). The T12 author removed only that JSX
+  attribute in `product-card.tsx`; ROOT independently reviewed the actual
+  one-line diff PASS and `git diff --check` passed. The first gate failure is
+  retained. Installing the existing `package-lock.json` dependencies before
+  the next owning build/full check; no app behavior or other source changed.
+- 2026-11-26 The corrected T12 integrated candidate's full `just check` exited
+  1 after TypeScript, lint and production build, during the critical-editor
+  browser test. Its 11 browser steps passed, then the existing uncaught-browser-
+  exception assertion failed on `TypeError: o.closest is not a function` from
+  the board page bundle (`page-47361b50e7f03ec4.js:1:13317`); test cleanup
+  confirmed owned Next/Chromium and temporary data were removed. Exact log and
+  exit: `/tmp/miro-e001-t12-final-just-check-20261126.log/.exit`. This is a
+  retained product/runtime FAIL, not acceptance. Shared heavy-test window was
+  released to E103 after the command and cleanup completed.
+- 2026-11-26 After the one-line fixture correction, the focused existing
+  `node --test --test-concurrency=1 tests/critical-editor.test.cjs` exited 0:
+  12 TAP passes, 0 failures; owned server/browser and temporary database/profile
+  cleanup completed. Receipt: `/tmp/miro-e001-t12-focused-critical-editor-20261126-attempt2.log/.exit`.
+  The earlier full-gate exit 1 remains historical; final full `just check` is now
+  running on this candidate.
+- 2026-11-26 After the SVG paste-fixture correction, the next full T12
+  `just check` exited 1 after successful type/lint/build and the critical-editor
+  and image-layer browser suites. The product-card suite's new retry UI test
+  failed before its wait completed with `SyntaxError: missing ) after argument
+  list` from the browser-evaluate setup at `tests/product-cards.test.cjs:113`;
+  4 of its 5 tests passed. Test cleanup completed. Preserve the distinct
+  attempt-3 log/exit; the previous full-check exit 1 and first typecheck exit 2
+  also remain history. Heavy-test window is released to E103.
+- 2026-11-26 Source diagnosis for the T12 retry-test SyntaxError: line 113
+  embeds a CSS selector containing escaped double quotes inside a single-quoted
+  Node string; JavaScript removes those escapes before browser evaluation, so
+  the resulting selector expression is syntactically invalid. This is a test
+  fixture construction defect, not evidence of a ProductCard runtime failure.
+  Correct only this selector string form, retaining the same hydration wait and
+  assertion; no test/build rerun until the scoped source correction is reviewed.
+  Integration worktree also shows the two already-known T05 review PNGs dirty;
+  preserve and exclude them from any commit.
+- 2026-11-26 Review of the first selector-string correction found it changed
+  the Node wrapper to a template literal but retained backslash-escaped double
+  quotes inside that template. JavaScript consumes those escapes too, so the
+  evaluated browser expression would remain malformed. No test ran on that
+  draft. Correct the CSS attribute-value quoting to single quotes inside the
+  selector, preserving the same selector and hydration assertion.
+- 2026-11-26 A follow-up Herdr prompt for the selector fixture was malformed
+  by nested shell single quotes; the CLI returned unknown option title.
+  The prompt was not delivered and no source changed. Keep this command error;
+  use a plain scratch brief and a shell-safe path-only prompt next.
+- 2026-11-26 ROOT's independent TypeScript-AST check of the latest line-113
+  selector payload still reported one malformed static evaluate program. Keep
+  this source finding and the intermediate selector attempts in history; no
+  browser or full gate ran on those versions. Apply ROOT's exact replacement
+  from the existing corrective brief, then obtain source confirmation before
+  the focused product-card test.
+- 2026-11-26 Superseding the prior intermediate note: ROOT has now decoded
+  the actual current line 113 payload and verified all five static evaluate
+  strings compile (0 failures); this one-line fixture source is PASS. Retain
+  the earlier malformed-payload failure as history, with no extra quote edit.
+  Proceed with the focused product-card test against unchanged built product.
+- 2026-11-26 Existing focused T12 command node --test --test-concurrency=1
+  tests/product-cards.test.cjs in
+  .plan/worktrees/e001-t12-integrated exited 0: 5 PASS, 0 FAIL, 0 skip;
+  owned Next/Chromium and temporary database/profile cleanup completed. Receipt:
+  /tmp/miro-e001-t12-focused-product-cards-20261126-attempt2.log/.exit.
+  Shared heavy-test window was explicitly released to E103 after this terminal
+  run. Final full check and actual wide/narrow product-card image review remain.
+- 2026-11-26 Final-gate attempt 4 built successfully and passed critical-editor
+  plus image-workflow browser suites, then exited 1 in tests/assets.test.cjs:
+  six asset cases failed loading `../types/extraction` from temporary compiled
+  lib/document-version.js after T12 introduced that module dependency. The
+  product-card suite was not reached; its separate focused run remains 5/5 PASS.
+  Test cleanup completed. Preserve this distinct exit and diagnose the existing
+  asset-test transpilation/copy path before further checks. Shared window was
+  released to E103.
+- 2026-11-26 Correction to the attempt-4 summary after full-log inspection:
+  product-cards DID run and pass 5/5, as did progressive-image 6/6 and
+  migration-normalize 12/12. The only suite failure was assets.test.cjs (0/6),
+  because three explicit transpile source lists omit types/extraction.ts:
+  assets.test.cjs, backup-restore.test.cjs and board-store.test.cjs. The latter
+  two test files had not yet reached their runtime phases in this gate, so their
+  omissions are source findings, not observed runtime failures. Add the missing
+  existing module to those lists and extend the existing product-card browser
+  case for generated local-image upload, manual-image preservation through
+  refresh/reload and undo/redo, and wide/narrow visual proof as requested.
+- 2026-11-26 The combined focused batch (assets, backup-restore, board-store,
+  product-cards) exited 0: 21 PASS, 0 FAIL, 0 skip; browser cleanup completed.
+  ProductCard browser scenario uploaded the synthetic image through the actual
+  UI, checked local asset bytes/provenance, undo/redo, reload and async/manual
+  merge. It captured wide and narrow app images at
+  /tmp/miro-t12-visual-20261126-attempt1/T12-current-card-wide.png and
+  T12-current-card-narrow.png. Visual review by ROOT is pending. Batch receipt:
+  /tmp/miro-e001-t12-four-focused-20261126-attempt1.log/.exit.
