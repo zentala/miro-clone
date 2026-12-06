@@ -49,6 +49,27 @@ Old hosted SDK packages and unused Convex/Clerk/Liveblocks files remain.
 Audit every consumer before deletion. Basic editable text/notes are not the
 requested rich text; no exporter/importer or extraction integration exists.
 
+## E001-T13 local extraction contract candidate
+
+The app-side contract draft is in
+[docs/extraction-contract.md](../../../docs/extraction-contract.md). It follows
+the extension owner's E103 v1 draft while keeping the existing app
+`ExtractionStatus` and `ProductExtractionRequest` event/callback API distinct
+from the external outcome and board-state vocabulary. The conversion is a
+candidate pending app-PO agreement; neither this handoff nor the code claims a
+final contract, working transport, or verified runtime behavior.
+
+The E103 owner receipt accepts origin `https://miro.internal`, an extension ID
+from app configuration, outcomes `found`, `not_found`, `unsupported`, `busy`,
+and `failed`, board states `pending` and `browser_offline`, one extraction at a
+time with a 45-second budget, and image data URLs up to 2 MiB. Exact source and
+variant URLs remain distinct. For any future consumer, reusable schema and
+normalization can be separated from DOM-dependent page execution; ordinary
+fetch, extension capture, and a bounded shared headless job are options with
+the tradeoffs recorded in the local contract. No transport is selected or
+implemented by this candidate. A local owner handoff draft is in that contract;
+it has not been sent and does not dispatch external work.
+
 ## Accepted requirements and proposed defaults
 
 A frame lock protects ALL contained descendants, including nested descendants;

@@ -4,6 +4,94 @@ import type { ProductCardLayer } from "./canvas";
 export type ExtractionStatus = "pending" | "offline" | "unsupported" | "ready" | "error";
 export type ProductFieldSource = "extracted" | "manual";
 
+/** External E103 v1 wire outcomes; these are not app ExtractionStatus values. */
+export type E103Outcome = "found" | "not_found" | "unsupported" | "busy" | "failed";
+export type E103BoardState = "pending" | "browser_offline";
+
+export type E103Request = {
+    protocol: "zntl.product-extract";
+    version: 1;
+    requestId: string;
+    url: string;
+    image?: { maxBytes?: number };
+};
+
+type E103ResponseBase = {
+    protocol: "zntl.product-extract";
+    version: 1;
+    requestId: string;
+    url: string;
+};
+
+// Owner source uses optional strings; the readable CONTRACT's numeric price conflicts. PO review is pending.
+type E103Product = {
+    shopId: string;
+    title: string;
+    price?: string;
+    currency?: string;
+    url: string;
+    variantId?: string;
+    variantLabel?: string;
+    category?: string;
+    seller?: string;
+    imageUrl?: string;
+};
+
+type E103Image = { status: "included" | "absent" | "too_large" | "failed"; mime?: string; bytes?: number; dataUrl?: string };
+type E103ErrorCode =
+    | "no_product"
+    | "unsupported_host"
+    | "shop_disabled"
+    | "busy"
+    | "invalid_request"
+    | "origin_not_allowed"
+    | "timeout"
+    | "tab_failed"
+    | "challenge"
+    | "internal";
+type E103Error = { code: E103ErrorCode; message: string; retryable: boolean };
+
+export type E103Response = E103ResponseBase & (
+    | { status: "found"; product: E103Product; image: E103Image; error?: never }
+    | { status: Exclude<E103Outcome, "found">; product?: never; image?: never; error: E103Error }
+);
+
+export const E103_MAX_URL_LENGTH = 2048;
+export const E103_MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+export const E103_BUDGET_MS = 45_000;
+
+/** Validate the accepted E103 v1 request without changing its exact URL. */
+export function isE103Request(value: unknown): value is E103Request {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const request = value as Partial<E103Request>;
+    if (request.protocol !== "zntl.product-extract" || request.version !== 1) return false;
+    if (typeof request.requestId !== "string" || request.requestId.length < 1 || request.requestId.length > 64) return false;
+    if (typeof request.url !== "string" || request.url.length > E103_MAX_URL_LENGTH) return false;
+    try {
+        const url = new URL(request.url);
+        if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return false;
+    } catch {
+        return false;
+    }
+    if (request.image === undefined) return true;
+    if (!request.image || typeof request.image !== "object" || Array.isArray(request.image)) return false;
+    const maxBytes = request.image?.maxBytes;
+    return maxBytes === undefined || (Number.isInteger(maxBytes) && maxBytes >= 0 && maxBytes <= E103_MAX_IMAGE_BYTES);
+}
+
+/** Candidate app-status conversion, pending agreement by the local app PO. */
+export function mapE103OutcomeToAppStatus(status: E103Outcome | E103BoardState): ExtractionStatus {
+    switch (status) {
+        case "pending": return "pending";
+        case "browser_offline": return "offline";
+        case "found": return "ready";
+        case "unsupported":
+        case "not_found": return "unsupported";
+        case "busy":
+        case "failed": return "error";
+    }
+}
+
 /** Normalized result shape used by synthetic fixtures and a future local provider. */
 export type ExtractedProductMetadata = {
     title?: string;

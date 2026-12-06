@@ -355,21 +355,32 @@ This is a reduced image-size slice using 0.49 MP sources, near the low end of
 the proposed W2 source range of 0.3–24 MP. It does not establish 24 MP coverage
 or full W2 performance. Decoded browser memory remains NOT_CHECKED.
 
-## Proposed extraction boundary — not implemented
+## Extraction consumer contract candidate — not integrated
 
 A pasted URL can initiate extraction without any previously saved record.
-Inspect reusable extraction functions/schema from `zntl-chrome` before selecting
-an integration. Share normalized metadata and reusable parsers where possible;
-DOM-dependent code still needs a browser/document and is not automatically
-usable as a Node-only import. There is no extraction integration in this source.
+The app-side candidate is documented in
+[docs/extraction-contract.md](../docs/extraction-contract.md) and typed in
+`types/extraction.ts`. Its local app-PO agreement is pending; it is not a final
+contract or integration claim.
 
-Consider ordinary fetch/structured data first, extension-based capture when a
-rendered DOM is needed, and a bounded shared headless worker only if justified.
-Never launch a browser per card, clone the user's browser profile or bypass
-access controls. Bound jobs and concurrency; define pending, offline,
-unsupported and error states. Keep exact URLs/product variants and local asset
-copies where permitted. Choose transport/access boundaries during discovery;
-this document creates no service or account permission.
+The existing `ExtractionStatus` and cancelable `ProductExtractionRequest`
+event/callback API remain app-owned. E103 v1 external outcomes
+(`found`, `not_found`, `unsupported`, `busy`, `failed`) and board-side states
+(`pending`, `browser_offline`) are separately typed wire values. The candidate
+conversion to app statuses is explicitly provisional. E103 v1 sets the
+`https://miro.internal` board origin, board-configured extension ID, one
+request at a time, a 45-second budget, a 2 MiB image data URL limit, and exact
+URL echo/preservation. No transport or runtime behavior is implemented or
+verified here.
+
+Reusable schemas and metadata conversion do not require a DOM; extraction
+logic that reads a rendered shop page does. Ordinary fetch/structured data
+may suit public metadata, extension capture is the accepted E103 option for a
+rendered DOM, and a bounded shared headless job remains conditional on future
+justification. No per-card browser, profile copying, or access-control bypass
+is allowed. Keep source and variant URLs distinct and pass images through the
+existing local-asset path in a later consumer step. This candidate grants no
+service, account, or external-repository permission.
 
 ## Migration — partly implemented
 
