@@ -1,0 +1,2 @@
+[-44547778ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://inbox.mitx.lan/api/actions/sources_status:1
+[-8426864ms] [ERROR] Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://inbox.mitx.lan/api/actions/sources_status:1

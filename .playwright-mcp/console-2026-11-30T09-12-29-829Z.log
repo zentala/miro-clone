@@ -1,0 +1,2 @@
+[-67971372ms] [ERROR] Failed to load resource: net::ERR_NETWORK_CHANGED @ https://inbox.mitx.lan/api/actions/sources_status:1
+[-61859870ms] [ERROR] Failed to load resource: the server responded with a status of 502 () @ https://inbox.mitx.lan/api/actions/sources_status:1

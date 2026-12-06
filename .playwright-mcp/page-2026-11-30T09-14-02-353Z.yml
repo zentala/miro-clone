@@ -1,0 +1,33 @@
+- generic [active] [ref=e1] [box=0,0,741,468]:
+  - main [ref=e2] [box=0,0,741,468]:
+    - generic [ref=e3] [box=0,0,741,468]:
+      - generic [ref=e4] [box=20,20,701,40]:
+        - heading "Boards" [level=1] [ref=e5] [box=20,24,82,32]
+        - button "New board" [ref=e6] [cursor=pointer] [box=616,20,105,40]
+      - generic [ref=e7] [box=20,92,701,790]:
+        - article [ref=e8] [box=20,92,341,250]:
+          - link [ref=e9] [cursor=pointer] [box=21,93,339,208]:
+            - /url: /board/d4ef1b12-a559-4271-8966-60fef9fd0983
+            - heading "e051-test-miro-mitx-lan-20261130" [level=2] [ref=e11] [box=21,253,339,48]
+          - button "Board actions" [ref=e12] [cursor=pointer] [box=21,301,124,40]
+        - article [ref=e13] [box=381,92,341,250]:
+          - link [ref=e14] [cursor=pointer] [box=382,93,339,208]:
+            - /url: /board/d94fe8bb-c3d3-4439-8c08-0588de6b1509
+            - heading "before I go" [level=2] [ref=e16] [box=382,253,339,48]
+          - button "Board actions" [ref=e17] [cursor=pointer] [box=382,301,124,40]
+        - article [ref=e18] [box=20,362,341,250]:
+          - link [ref=e19] [cursor=pointer] [box=21,363,339,208]:
+            - /url: /board/98947e7b-f49a-41bf-89c1-6fec19647471
+            - heading "PL" [level=2] [ref=e21] [box=21,523,339,48]
+          - button "Board actions" [ref=e22] [cursor=pointer] [box=21,571,124,40]
+        - article [ref=e23] [box=381,362,341,250]:
+          - link [ref=e24] [cursor=pointer] [box=382,363,339,208]:
+            - /url: /board/606d03ff-e2c5-4bf4-b057-a3267f4e2ebe
+            - heading "Untitled board" [level=2] [ref=e26] [box=382,523,339,48]
+          - button "Board actions" [ref=e27] [cursor=pointer] [box=382,571,124,40]
+        - article [ref=e28] [box=20,632,341,250]:
+          - link [ref=e29] [cursor=pointer] [box=21,633,339,208]:
+            - /url: /board/aa335d23-4334-4e32-8033-d07c37d0d97f
+            - heading "Obecne Projekty" [level=2] [ref=e31] [box=21,793,339,48]
+          - button "Board actions" [ref=e32] [cursor=pointer] [box=21,841,124,40]
+  - alert [ref=e33] [box=-1,467,1,1]
