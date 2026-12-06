@@ -551,3 +551,11 @@ change or product edit follows from these corrections.
 - 2026-11-26 JOURNAL patch attempts: two context-based `apply_patch` attempts
   failed without changing the file because their expected trailing context did
   not match. The receipts above were then appended directly.
+- 2026-11-26 T12 ROOT independent source review F1: retryExtraction dispatches
+  provider before setting pending, and skips pending if prior card status is
+  ready. Thus async refresh of a READY card does not show pending; synchronous
+  fail/offline can be overwritten by pending. Fix: set pending before dispatch;
+  completion/failure/unclaimed fallback supplies final status while preserving
+  merge of latest stored manual fields. Add existing-harness behavior coverage
+  for previous-READY async pending and synchronous failure. Tests/build remain
+  unrun while T06 owns the shared slot.
