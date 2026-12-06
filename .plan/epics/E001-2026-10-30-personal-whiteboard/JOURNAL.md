@@ -551,3 +551,11 @@ change or product edit follows from these corrections.
 - 2026-11-26 JOURNAL patch attempts: two context-based `apply_patch` attempts
   failed without changing the file because their expected trailing context did
   not match. The receipts above were then appended directly.
+
+### 2026-11-27 — T09 check retry and dependency correction
+
+- After linking main checkout `node_modules`, `just check` again exited 2 at TypeScript: the main checkout's dependency tree also lacks the six Tiptap modules required by the existing rich-text editor. This disproves the earlier assumption that the main dependency tree was sufficient; the successful T08 worktree has all checked Tiptap packages. Retarget the local ignored test link to T08's existing dependency tree, then rerun once. The first retry produced no later gate output or artifact.
+
+### 2026-11-27 — local dependency trees changed during checks
+
+- Before building the planned dependency overlay, the previously verified T08 `node_modules` directory was now empty (the directory existed but contained zero entries). The main checkout has its ordinary packages but omits Tiptap. The existing lockfile defines the test dependencies; populate only T09's ignored `node_modules` with `npm ci` and leave manifests untouched before retrying the owning gate.
