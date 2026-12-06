@@ -1,0 +1,8 @@
+- generic [active] [ref=e1] [box=0,0,756,468]:
+  - main [ref=e2] [box=0,0,756,468]:
+    - generic [ref=e3] [box=0,0,756,468]:
+      - generic [ref=e4] [box=20,20,716,40]:
+        - heading "Boards" [level=1] [ref=e5] [box=20,24,82,32]
+        - button "New board" [ref=e6] [cursor=pointer] [box=631,20,105,40]
+      - paragraph [ref=e7] [box=20,92,716,24]: Loading boards…
+  - alert [ref=e8] [box=-1,467,1,1]

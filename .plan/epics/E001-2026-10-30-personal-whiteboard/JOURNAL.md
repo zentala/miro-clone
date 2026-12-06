@@ -2045,3 +2045,142 @@ The existing full `just check` ran in the T08 worktree and completed with fresh 
 - After preserving logs, verified the diagnostic branch tip was an ancestor of `main`, closed the owned Herdr tab, removed the worktree with `wt-remove`, and deleted its merged branch. No package manifests or source files changed.
 
 - While sending the final plan receipt to po-miro, the shell expanded Markdown backticks around `local-draft-verified-awaiting-owner-receipt` as command substitution and emitted `local-draft-verified-awaiting-owner-receipt: command not found`. Herdr still returned `agent_prompted`; the message omitted that literal enum. No repository or external data was changed by the failed substitution. The PO transcript was inspected, and the exact value was sent in a shell-safe follow-up; the PO session remained done.
+
+## 2026-11-30 22:02 UTC — E001-T19 round-3 delivery preflight
+
+- PO acceptance and the in-app reference are recorded in the existing task. The held candidate has uncommitted source, tests and screenshots. Preserve them before retirement.
+- Discovery diagnostics: optional .giter.yaml was absent. The Herdr status command returned human-readable output and its JSON filter exited 4. Agent list and verified PO and DM pane bindings succeeded.
+
+- First wt-add exited 1 before creation: A missing task requires a purpose or explicit noTask. Existing task is E001-T19. Checking the installed binding for task registration.
+
+- Executor launch in w5P:p10 confirmed working with gpt-6.1-terra medium. Dispatch receipt submitted to verified po-miro w5P:pV. The long agent history request returned agent_not_idle; use the supported visible snapshot. The workspace label zntl-local-servers-src is a Herdr label, not a local repo path.
+
+- Executor reported effective danger-full-access, approval never, in-scope writable root, UID 1000, successful probe creation/removal, clean feature branch and exact Git root. PO preflight receipt submitted. The optional role-local .plan/pm/AGENTS.md is absent. Existing dm-miro nudge registration is present. Previous infrastructure coordinator pane w58:pW is at a shell, so PO received a preparatory owner-restoration notice.
+
+- The executor identified prototype preference reads in the port and removed that dependency. Its first type check exited 2 with TS2724: use-create-table.ts still imported the removed presentation export. Author is correcting this in the current worktree. Superseded candidate source, screenshots and known failure logs have verified private copies in .plan/pm/reports/e001-t19-superseded-zjl6vx17.
+
+- Superseded worktree retired through wt-remove (exit 0, removed). Byte-for-byte copies include all 20 modified or new files, including both screenshots and the candidate patch. Preserved previous failed-run links and copied logs that still existed. No live agent held the retired worktree. Discovery misses: tests/critical-editor/browser.cjs and .plan/decisions were absent. The native browser helper is tests/critical-editor/setup.cjs.
+
+- Focused model run after the type-fix attempt exited 1: the document model fixture compiler could not resolve the runtime alias @/types/record-table (nine failures), while five record-table tests passed. Author recorded the failure in the worktree and is correcting it. The focused run used default test temp paths; the next is scoped to the worktree.
+- Corrected focused model run observed from executor at exit 0, 14/14 after import and fixture changes. Additional v6 migration/link regression cases are being added. DM flagged the generic delete and duplicate integration paths and title hit-area sizing for the same executor to verify.
+
+- The author reported lint exit 0 with the existing hook warning and build exit 0 (standalone/server.js 4,623 bytes). DM observed no concurrent browser gate among active processes, then confirmed the focused disposable Chromium test window to the author in the task pane. Separately, read-only browser preflight against the existing live release returned HTTP 200 with system TLS trust.
+
+- The infrastructure source primary checkout is 352 commits behind origin/master, has foreign changes, and its status warned about an unreadable unrelated snapshot directory. Its HEAD lacks compose/miro-clone.yml. The deployment owner must use its current reviewed upstream/worktree, while DM leaves the foreign checkout intact. App origin/main independently resolved to the unchanged delivery base.
+
+- First new focused browser test exited 1 before interaction. Chromium rejected the long worktree TMPDIR singleton socket path. Test reports successful owned cleanup. Use the existing test contract with a short disposable OS temp root.
+- Deployment preflight discovered the system deploy-poll.timer is active and the live dirty /opt deploy.targets still lists miro-clone tracking main. No app push yet. Infrastructure owner must verify the live poller behaviour, prevent unbacked replacement, and confirm the scoped order before release.
+
+- Second focused CDP attempt also exited 1 before page load: Chromium could not receive the zygote boot message. Author retained both logs; DM read-only browser preflight from a short disposable OS temp root already passed. The system deploy journal shows poller skips the current Miro target as its remote is unreachable, consistently across the latest observed cycles. The release still needs the owner to confirm current behaviour and fresh backup.
+
+- Third focused CDP attempt entered the actual editor and captured both widths, then exited 1 when the test used a Delete shortcut the app does not currently implement. The existing Delete control is the appropriate test route. Retain the failed run. Live poller diagnosis: /opt/.../services/miro-clone is an empty gitlink directory; Git resolves the infrastructure root there. This is consistent with the repeated poller skip. Keep the existing manual exact-commit deploy route and confirm with infrastructure owner.
+
+- Source lookup for separate use-canvas-export.ts returned exit 2; export implementation is within the existing canvas integration. No acceptance gate or source action was affected.
+
+- Fourth focused CDP run exited 1 when the selection toolbar locator used lucide-trash-2. Existing critical-editor checks show the shipped icon class is lucide-trash2. The attempt exercised desktop and panned narrow geometry first; verify the final visual evidence after correction.
+
+- Fifth focused CDP attempt exited 0 after correcting the selector. At both 1280 and 390 CSS px the measured top/left/right/bottom frame bands were 24/24/24/24, and rendered title target height was 24 px. The computed grid outline was solid 1 px. The narrow screenshot is now panned to show the title and separate grip. Existing focused flow covered create, add row, independent duplicate dataset, generic delete, undo and reload. Full interaction matrix and final geometry review remain pending. A bounded agent-status wait timed out (exit 1) while the author was actively working; this did not affect its run.
+
+- Expanded CDP attempt exited 1 before the new assertions because evaluated selector JavaScript had SyntaxError: missing ) after argument list. Author is correcting the test. The next acceptance run remains separate from the earlier partial pass. PO restored the infrastructure owner in its own Herdr workspace.
+
+- Expanded CDP v5 exited 1 after the title, cell and colour sequence: immediate document assertion saw 3 rows, expected 4 after Add row. Test ran on a selected table with the option menu just used. Product failure versus popover or asynchronous save timing is still being diagnosed.
+
+- Expanded CDP v6 exited 1 on a bounded wait for the fourth row to persist. The new wait rules out a transient immediate read as the sole explanation. Author is inspecting browser hit targets and popover state.
+
+- PO invoked the co-agent repair loop and capped this acceptance incident at 20 cycles. Reconciled ledger has 13 observed failures, including the second typecheck in the worker journal and v7/v8 that finished before the worker held. See .plan/investigations/2026-11-30-e001-t19-round3-delivery.md. Pause confirmed; no further repair/test before consultant decision.
+
+- Infrastructure PO confirmed the live poller skips the uninitialized Miro gitlink and no watchtower is present. Pushing verified app main will not automatically replace Miro. Infrastructure DM is restored and preparing read-only. Approved sequence and exact future receipt requirements are in zntl-local-servers .plan/po/030-miro-t19-release.md.
+
+- Independent DM read-only inspection found one stale active-schema assertion in the unopened full gate: tests/critical-editor.test.cjs:763 waits for v6 after a save, while the same case expects v7 at :766. Deferred source correction to the author after the co-agent decision.
+
+- Co-agent decision 1 received from Codex Astra low in read-only mode, exit 0. Decision CHANGE_APPROACH is preserved in the single incident log. Author released for one diagnostic run only, with full Escape and pointer ownership evidence before repair. The temporary consultant tab was closed after its shell regained the foreground.
+
+- Co-agent diagnostic attempt 1 exited 1 after the outside-click sampling tried to measure a missing Add row element. It identified the actual cover as the Text option in the Status settings dialog. State JSON shows a closed palette still mounted when Escape was sent and the parent Status dialog alone still open after the animation. 14/20. Next bounded attempt follows the diagnosed nested-dialog timing and tests both required click states.
+
+- PO accepted nested Escape semantics and open menu ownership of its covered area. Acceptance now explicitly observes the fully dismissed state before a single native Add row click, the separate unselected-hover click and colour persistence. The bounded attempt 2 remains in progress.
+
+- Co-agent decision 1 attempt 2 passed (exit 0). After complete palette and Status dismissal, one native Add row click persisted 3→4. After explicit deselection and hover, one first native click persisted 4→5. Reload retained purple and all five rows. No product source change. Count remains 14/20, returning to co-agent as directed.
+
+- Co-agent decision 2 CONTINUE (Astra low, read-only, exit 0). Author released for full interaction matrix and known stale fixture corrections, then frozen commit. Check-in required at freeze or sooner on two failed cycles, unclear failure or contract change.
+
+- Decision 2 focused fixture/model suite passed 43/43. Focused matrix run 1 exited 1 at row reorder, menu item Move down absent after handle click. Log and screenshot retained. Prior matrix steps passed. Worker paused before any repeat. Count 15/20; early consultant check-in.
+
+- Co-agent decision 3 (Astra low, read-only, exit 0) authorizes one instrumented matrix attempt around rename dismissal and row-grip click. Author reactivated on this scope, with check-in on first failure or exact frozen PASS.
+
+- Decision 3 matrix exited 1 on date edit, after the row and column reorder and typed number/choice passed. Raw Input.insertText of concatenated date digits yielded no saved date. Unknown whether the native field accepted that input. No second run. Count 16/20; co-agent review before another attempt.
+
+- PO specified real key events per digit/segment for native date, with an observed correct ISO input value before commit and persistence after reload. Raw InsertText was insufficient. Row reorder after full dismissal is accepted.
+
+- Co-agent 4B read-only correction brings the diagnostic into line with PO real-keystroke acceptance, one attempt, 16/20. Nested consult did not consume a cycle. Executor active; no pending production writes.
+
+- Decision 4B native matrix exited 1 before any date keystroke. Actual Chromium AX spinbutton names repeat the label (Month Month, Day Day, Year Year), while the test uses singular exact strings at both lookup sites. Initial Month focus was identified. Count 17/20, no product defect nor date save test yet. Consulting before retry as required.
+
+- Co-agent decision 5 authorized one AX lookup correction/validation and one full matrix attempt, 17/20. Native typing acceptance unchanged. The author is working; no extra runs authorized.
+
+- Decision 5 native interaction matrix passed exit 0. Real segmented date typing yielded exact 2026-11-29 before Enter, saved and reloaded in the same cell. Four bands and all 24×24 corners at both widths, title 24 px, outline 1 px. Frozen candidate 307831d87aea6d609cabe97f75f01c5c90f44791; only private journal remains dirty. 17/20.
+
+- Co-agent decision 6 (Astra low, exit 0) authorized the independent frozen source/render review, then one serial full gate on two PASS verdicts before integration check-in. Reviewer gpt-6.2-sol medium is working in its separate review worktree. Author journal preserved byte-for-byte in the private evidence; author candidate checkout is clean.
+
+- Pre-gate storage sample: 45 GiB free on the workspace volume and 30 GiB free on temporary storage, with no ENOSPC. Optional lookup of a local cleanup skill path returned ENOENT. No cleanup was run or required for this gate.
+
+- Independent review output identified potential drawing pointerup interception and resize cancellation save grouping regressions. Detailed verdict pending. Long Herdr history read while working returned agent_not_idle; read visible until process settles.
+
+- Independent Codex R1 source FAIL and visual FAIL, 307831d. Confirmed drawing/gesture completion regression, resize cancellation leaving history paused, inherited lock semantics and duplicate dataset link hole, stale design doc, and narrow selected panel clipping. Geometry itself PASS. Retain four missing rendered states explicitly. No full check run; return to co-agent before correction.
+
+- PO confirmed R1 findings are not a failed cycle. Count 17/20. Confirmed source defects and DESIGN correction accepted. Narrow generic panel clip needs actual main/non-table baseline; pre-existing behavior moves to backlog with evidence. Capture the additional render states on the corrected candidate.
+
+- Handback command syntax error (exit 2) from apostrophe quoting in the decision-7 receipt printf. The co-agent process itself was verified exit 0. No correction prompt ran in that command. Resubmit the handback with corrected quoting.
+
+- First narrow baseline browser command on unchanged main exited 1 waiting for the editor selector. Isolated dependency install and production build succeeded. No non-table toolbar data yet. Preserve output before verifying the actual control label.
+
+- First receipt invocation did not run because its JavaScript string included an unescaped backtick. Baseline result verified separately: main/non-table reproduces clipping at 390 (panel right 507.5, Duplicate/Delete x=454.5–494.5). Corrected baseline locator exited 0 on the already successful same main build; prior baseline locator failure retained separately. Backlog evidence recorded under existing PO disposition.
+
+- Combined R1 author check exited 1, 24/25. Earlier gesture/resize and both inherited-lock cases and entire original table matrix passed. Final unmount test reported CDP Runtime.evaluate timeout and Page unavailable before capture. No retry. Count 18/20. A native beforeunload during early reload is a source-supported hypothesis, unobserved.
+
+- PO confirmed protective beforeunload behavior and mandated UI Saved plus Page.javascriptDialogOpening observation ahead of reload. Verify saved dimensions/data after reload. No more than 20 shared cycles.
+
+- Heartbeat: checked author working and R1 reviewer done pending freeze. Infrastructure DM is ready and its former PO name returned agent_not_found. Preserved authorized exact release procedure; reconcile the PO binding before release.
+
+- Decision 8B focused regression exited 0 on corrected product. Ctrl+Shift+L detached grip while touch capture active, preserved table, then Saved/no dialogs and new-loader same data/723×192 and lock. Corrected SHA 5b0e88a38aeb215fb1a28b52a05f5a300666c3dc enters independent R2; count stays 18/20.
+
+- PO restored the same infrastructure PO session under the verified new pane w58:p1V. The sole infrastructure DM at w58:p1T and the existing 030 release plan remain the delivery route.
+
+- R2 identified a potentially cropped last row after a minimal-width shortened resize. Auxiliary source lookup for use-canvas-camera.ts failed because the camera hook has a different name. The gate remains paused pending full independent verdict.
+
+- Independent R2 confirmed all material R1 corrections, but newly failed source and visual at shortened minimum-width rows. Native scrollbars force clipping, and actual board wheel handler prevents native grid scrolling. Count remains 18/20 for this new review finding. No full check. Return to co-agent.
+
+- PO accepted in-scope scroll correction with actual vertical scrollbar reservation preserving 120 px columns, whole rows and 24 px bands, and native wheel only until a directional grid edge. Ctrl/Meta wheel remains canvas zoom. Count 18/20.
+
+- R9 correction is active under updated PO rules. DM read-only precheck flagged mixed-axis ordinary wheel handling while preserving pure horizontal board pan and modifier zoom. No verification execution yet.
+
+- R9 typecheck/lint/build and full focused CDP matrix exit 0. Rendered short minimum geometry 480 px client/content, 4×120 px columns, 15 px real gutter, complete rows and 24 px bands. Native internal scroll, edges, unshortened wheel and zoom passed. Frozen 77e8fbc with unused export removal only after test. Count 18/20.
+
+- R3 prompt to former reviewer pane w5P:p27 returned agent_not_found before submission. The current review worktree was correctly fast-forwarded. Prior PO receipt overstated dispatch; reporting the correction and restoring a verified read-only reviewer. No review or test ran on this attempt.
+
+- Independent R3 restored in a fresh read-only pane w5P:p2D, gpt-6.2-sol medium. Actual working confirmed. Final candidate source is clean after archiving the private author journal. Full gate remains prepared but unrun.
+
+- Independent R3 source FAIL and scoped visual PASS. Exact current rendering fixes R2. Identified two further source edge cases: one-pixel-remaining down wheel routes board, and changed platform scrollbar gutter can crop a locked overlay-minimum table. No full check run. Co-agent consulted before any attempt.
+
+- PO classified R3 as one recurrence cycle. Count 19/20. Accepted exact edge wheel and fixed gutter allowance, proof across overlay/classic, no silent stored-width change or migration. One failed cycle left for all delivery; at 20 preserve and record DECIDE.
+
+- Previous completed executor binding is absent before the next dispatch; herdr agent get returned agent_not_found. No command executed in it. The verified worktree remains clean at 77e8fbc. Restoring same logical executor with current correction brief and fresh filesystem preflight.
+
+- Restored author preflight passed. Author stopped before any build/test because a read-only rg query returned 1 for no matches. This is a discovery result, not a failed repair/verification attempt. Clarified same attempt remains available, no retry of the lookup or prior test. Count 19/20.
+
+- Cycle 20: final combined run exited 1 after successful TypeScript, lint and production build. Native exact last-pixel and modifier checks and both locked minimum layouts passed before the browser test timed out waiting for Table actions after the locked reloads. No runtime was interrupted and disposable data cleaned. No retry. Candidate and evidence copied to .plan/pm/reports/e001-t19-cycle20-retained and matched against source. Main and origin/main remain at 35a5fe2.
+
+- At the ceiling, the previous infrastructure PO pane lookup returned agent_not_found. No release request was submitted. No reason to restore an infrastructure PO for a held release.
+
+- PO verified the hold and unchanged main/origin and presented d1201t19-ceiling at https://plans.harness.internal/miro-t19-limit/. Suggested total 25 is pending explicit operator answer; no amended authority exists. Preserve parked candidate and stop.
+
+- DECIDE already contained the published decision link and 25-total recommendation from PO. The conditional DM duplicate update matched no old row and made no change. Verified the existing entry in place.
+
+- 2026-12-01 11:55 CET E001-T19 cycle 21/25 failed at lint exit 1. New browser test local name hoverPoint duplicates an existing declaration at tests/record-table-ui.test.cjs:376:10. TypeScript passed; build and browser matrix did not run. Preserved combined log, no retries, returning to co-agent.
+
+- 2026-12-01 12:05 CET E001-T19 cycle 22/25 failed the exact-commit full gate, exit 1. Existing code-block narrow overlap assertion failed at tests/code-blocks.test.cjs:187, rail bottom 678 versus selection panel top 672 at 390 px. TypeScript/lint/build and critical editor passed, W2 not reached. Recorded in the single incident log, no retries.
+
+- 2026-12-01 12:13 CET E001-T19 cycle 23/25 full gate exit 1 at native date AX segment locator. Localized Chromium names Dzień, Miesiąc and Rok are present and test expected English. Code-block and critical editor passed; W2 not reached. Preserve AX failure evidence; consult before retry.
+
+- 2026-12-01 12:23 CET E001-T19 cycle 24/25 exact full gate exit 1 during existing rich text editor browser test at tests/rich-text.test.cjs:307. T19 matrix and W2 passed; editor mount timeout recorded before diagnosis. Do not retry until co-agent decision.
+
+- 2026-12-01 12:32 CET E001-T19 cycle 25/25 hard stop. Baseline exact main isolated rich text 5/5, candidate 4/5 exit 1 at :307. Matched observer shows note receives pointer pairs but candidate emits no click/dblclick. Native screenshot and exact receipts preserved. Report to PO.
